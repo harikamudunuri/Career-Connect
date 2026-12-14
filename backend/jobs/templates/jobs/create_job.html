@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a Job | Career Connect</title>
+</head>
+<body>
+    <h1>Post a New Job</h1>
+    <p>Share an opportunity with potential candidates.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Publish Job</button>
+    </form>
+
+    <p>
+        <a href="{% url 'recruiter_dashboard' %}">
+            Back to Dashboard
+        </a>
+    </p>
+</body>
+</html>

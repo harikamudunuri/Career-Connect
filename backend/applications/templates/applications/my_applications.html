@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Applications | Career Connect</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f7f3ff;
+            color: #292342;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: white;
+            padding: 18px 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(50,30,90,.07);
+        }
+
+        .brand {
+            color: #873bea;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .home-button {
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(110deg, #f044a0, #873bea);
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .header {
+            padding: 35px;
+            color: white;
+            border-radius: 22px;
+            background: linear-gradient(120deg, #f044a0, #873bea, #2688f5);
+            margin-bottom: 28px;
+            box-shadow: 0 12px 28px rgba(135,59,234,.2);
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #fff0fb;
+        }
+
+        .application-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 17px;
+            border-left: 6px solid #f044a0;
+            box-shadow: 0 6px 20px rgba(50,30,90,.06);
+            transition: .3s;
+        }
+
+        .application-card:nth-child(even) {
+            border-left-color: #2688f5;
+        }
+
+        .application-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(135,59,234,.12);
+        }
+
+        .application-card h2 {
+            color: #873bea;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .application-card p {
+            color: #6e6880;
+            margin: 9px 0;
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            background: #FCE7F3;
+            color: #BE185D;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 18px;
+            color: #77718b;
+        }
+
+        .browse-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 11px 20px;
+            background: linear-gradient(110deg, #2688f5, #873bea);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        @media(max-width: 500px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .header {
+                padding: 25px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <nav class="navbar">
+        <div class="brand">Career Connect 💜</div>
+
+        <a href="{% url 'job_seeker_dashboard' %}"
+           class="home-button">
+            🏠 Home / Dashboard
+        </a>
+    </nav>
+
+    <div class="header">
+        <h1>📋 My Applications</h1>
+        <p>Track your applications and follow your career journey.</p>
+    </div>
+
+    {% if applications %}
+
+        {% for application in applications %}
+
+            <div class="application-card">
+
+                <h2>{{ application.job.title }}</h2>
+
+                <p>
+                    <strong>Company:</strong>
+                    {{ application.job.company }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ application.job.location }}
+                </p>
+
+                <p>
+                    <strong>Applied On:</strong>
+                    {{ application.applied_at|date:"d M Y" }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status">
+                        {{ application.get_status_display }}
+                    </span>
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h2>🌸 No Applications Yet</h2>
+
+            <p>You haven't applied for any jobs yet.</p>
+
+            <a href="{% url 'job_list' %}" class="browse-button">
+                Explore Jobs →
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

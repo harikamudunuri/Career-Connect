@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recruiter Dashboard | Career Connect</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+            color: #243b55;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .welcome {
+            background: #243b55;
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            margin-top: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            margin: 10px 0;
+            color: #2563eb;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .button {
+            display: inline-block;
+            background: #243b55;
+            color: white;
+            padding: 12px 18px;
+            margin: 7px 5px 7px 0;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .logout-button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        @media(max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome to Career Connect!</h1>
+        <h2>Recruiter Dashboard</h2>
+        <p>Hello, {{ user.username }}!</p>
+        <p>Manage your hiring process and discover talented candidates.</p>
+        <p><strong>Account Type:</strong> {{ user.get_role_display }}</p>
+    </div>
+
+    <h2>Dashboard Overview</h2>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Jobs Posted</p>
+            <h2>{{ total_jobs }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Active Jobs</p>
+            <h2>{{ active_jobs }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Applicants</p>
+            <h2>{{ total_applicants }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending Applications</p>
+            <h2>{{ pending_applications }}</h2>
+        </div>
+
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Job Management</h2>
+
+        <a href="{% url 'create_job' %}" class="button">
+            Post a New Job
+        </a>
+
+        <a href="{% url 'my_posted_jobs' %}" class="button">
+            My Posted Jobs
+        </a>
+
+        <a href="{% url 'job_list' %}" class="button">
+            Browse All Jobs
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Applicant Management</h2>
+
+        <a href="{% url 'recruiter_applications' %}" class="button">
+            View All Applicants
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Account</h2>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

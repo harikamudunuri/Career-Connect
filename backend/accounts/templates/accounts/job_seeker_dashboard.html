@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Job Seeker Dashboard | Career Connect</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --pink: #f044a0;
+            --purple: #873bea;
+            --blue: #2688f5;
+            --orange: #ff902e;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f7f3ff;
+            color: #292342;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            padding: 42px;
+            border-radius: 25px;
+            color: white;
+            background: linear-gradient(
+                120deg,
+                #f044a0,
+                #873bea,
+                #2688f5
+            );
+            box-shadow: 0 15px 35px rgba(135,59,234,.25);
+            margin-bottom: 35px;
+        }
+
+        .welcome::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border: 35px solid rgba(255,255,255,.13);
+            border-radius: 50%;
+            right: -45px;
+            top: -100px;
+        }
+
+        .welcome h1 {
+            font-size: clamp(27px, 4vw, 39px);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .welcome h2 {
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .welcome p {
+            margin-top: 7px;
+            color: #fff0fb;
+        }
+
+        .section-title {
+            font-size: 25px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(50,30,90,.07);
+            border-bottom: 5px solid var(--pink);
+            transition: .3s ease;
+        }
+
+        .stat-card:nth-child(2) {
+            border-color: var(--orange);
+        }
+
+        .stat-card:nth-child(3) {
+            border-color: var(--purple);
+        }
+
+        .stat-card:nth-child(4) {
+            border-color: var(--blue);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(135,59,234,.16);
+        }
+
+        .stat-card p {
+            color: #77718b;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stat-card h2 {
+            font-size: 36px;
+            margin-top: 12px;
+            color: var(--purple);
+        }
+
+        .stat-card:nth-child(2) h2 {
+            color: var(--orange);
+        }
+
+        .stat-card:nth-child(3) h2 {
+            color: var(--pink);
+        }
+
+        .stat-card:nth-child(4) h2 {
+            color: var(--blue);
+        }
+
+        .dashboard-card {
+            background: white;
+            margin-top: 25px;
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(50,30,90,.07);
+            transition: .3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .dashboard-card h2 {
+            font-size: 21px;
+            margin-bottom: 9px;
+            color: #35254f;
+        }
+
+        .dashboard-card p {
+            color: #77718b;
+            margin-bottom: 17px;
+            font-size: 14px;
+        }
+
+        .button {
+            display: inline-block;
+            background: linear-gradient(110deg, var(--pink), var(--purple));
+            color: white;
+            padding: 12px 22px;
+            margin: 5px 5px 5px 0;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: .3s ease;
+            box-shadow: 0 5px 15px rgba(135,59,234,.2);
+        }
+
+        .button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 22px rgba(135,59,234,.35);
+        }
+
+        .dashboard-card:nth-of-type(2) .button {
+            background: linear-gradient(110deg, var(--blue), var(--purple));
+        }
+
+        .logout-button {
+            background: linear-gradient(110deg, #ff902e, #f044a0);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s ease;
+        }
+
+        .logout-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(240,68,160,.3);
+        }
+
+        .footer {
+            text-align: center;
+            color: #8b819f;
+            font-size: 13px;
+            padding: 30px 0 5px;
+        }
+
+        @media(max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome {
+                padding: 27px 22px;
+            }
+
+            .dashboard-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome to Career Connect! ✨</h1>
+        <h2>Job Seeker Dashboard</h2>
+        <p>Hello, {{ user.username }}! 👋</p>
+        <p>Discover opportunities and manage your career journey.</p>
+        <p><strong>Account Type:</strong> {{ user.get_role_display }}</p>
+    </div>
+
+    <h2 class="section-title">📊 My Application Overview</h2>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>📁 Total Applications</p>
+            <h2>{{ total_applications }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>⏳ Pending</p>
+            <h2>{{ pending_applications }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>✅ Shortlisted</p>
+            <h2>{{ shortlisted_applications }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>🎉 Accepted</p>
+            <h2>{{ accepted_applications }}</h2>
+        </div>
+
+    </div>
+
+    <div class="dashboard-card">
+        <h2>🔎 Find Your Dream Job</h2>
+        <p>Explore available jobs and apply for exciting opportunities.</p>
+
+        <a href="{% url 'job_list' %}" class="button">
+            Browse Jobs →
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>📋 My Applications</h2>
+        <p>Track your applications and check their current status.</p>
+
+        <a href="{% url 'my_applications' %}" class="button">
+            View My Applications →
+        </a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>⚙️ Account</h2>
+        <p>Ready to leave your dashboard?</p>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+    </div>
+
+    <div class="footer">
+        © 2026 Career Connect | Your Career, Your Future 💗
+    </div>
+
+</div>
+
+</body>
+</html>

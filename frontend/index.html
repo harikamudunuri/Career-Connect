@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Connect | Find Your Future</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="#home" class="logo">Career<span>Connect</span></a>
+
+    <button id="menuToggle" class="menu-toggle">☰</button>
+
+    <nav id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#jobs">Find Jobs</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <div id="navButtons">
+        <a href="#login" class="btn btn-outline">Login</a>
+        <a href="#register" class="btn btn-primary">Register</a>
+    </div>
+</header>
+
+<main>
+    <section class="page active" id="home">
+        <div class="hero">
+            <h1>Find Your Dream Job Today</h1>
+            <p>Connect with opportunities and build your future.</p>
+            <form id="heroSearch" class="search-form">
+                <input id="heroKeyword" placeholder="Job title or company">
+                <input id="heroLocation" placeholder="Location">
+                <button class="btn btn-primary">Search Jobs</button>
+            </form>
+        </div>
+
+        <section class="section">
+            <h2>Featured Jobs</h2>
+            <div id="featuredJobs" class="job-grid"></div>
+        </section>
+
+        <section class="section stats">
+            <div><h2>100+</h2><p>Job Opportunities</p></div>
+            <div><h2>50+</h2><p>Companies</p></div>
+            <div><h2>500+</h2><p>Job Seekers</p></div>
+        </section>
+
+        <section class="section" id="about">
+            <h2>About Career Connect</h2>
+            <p>Career Connect brings recruiters and job seekers together through a simple and accessible job portal.</p>
+        </section>
+    </section>
+
+    <section class="page section" id="jobs">
+        <h1>Find Jobs</h1>
+        <div class="filter-bar">
+            <input id="jobSearch" placeholder="Search job title or company">
+            <input id="locationSearch" placeholder="Location">
+            <select id="jobType">
+                <option value="">All Job Types</option>
+                <option value="Full Time">Full Time</option>
+                <option value="Part Time">Part Time</option>
+                <option value="Internship">Internship</option>
+                <option value="Remote">Remote</option>
+            </select>
+            <select id="sortJobs">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+            </select>
+            <button id="filterButton" class="btn btn-primary">Filter</button>
+            <button id="clearFilters" class="btn btn-outline">Clear</button>
+        </div>
+        <p><span id="jobCount">0</span> jobs found</p>
+        <div id="allJobs" class="job-grid"></div>
+        <p id="noJobs" hidden>No jobs found.</p>
+    </section>
+
+    <section class="page section" id="jobDetails">
+        <button id="backToJobs" class="btn btn-outline">← Back to Jobs</button>
+        <div id="jobDetailsContent"></div>
+    </section>
+
+    <section class="page section form-section" id="login">
+        <h1>Login</h1>
+        <form id="loginForm">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required>
+            <label>Password</label>
+            <input type="password" id="loginPassword" required>
+            <label>Login As</label>
+            <select id="loginRole">
+                <option value="job_seeker">Job Seeker</option>
+                <option value="recruiter">Recruiter</option>
+            </select>
+            <button class="btn btn-primary">Login</button>
+            <p id="loginMessage"></p>
+        </form>
+    </section>
+
+    <section class="page section form-section" id="register">
+        <h1>Create Account</h1>
+        <form id="registerForm">
+            <label>Full Name</label>
+            <input id="regName" required>
+            <label>Email</label>
+            <input type="email" id="regEmail" required>
+            <label>Password</label>
+            <input type="password" id="regPassword" required>
+            <label>Register As</label>
+            <select id="regRole">
+                <option value="job_seeker">Job Seeker</option>
+                <option value="recruiter">Recruiter</option>
+            </select>
+            <button class="btn btn-primary">Register</button>
+            <p id="registerMessage"></p>
+        </form>
+    </section>
+
+    <section class="page section" id="dashboard">
+        <h1 id="welcomeMessage">Welcome</h1>
+        <p id="dashboardRole"></p>
+        <button id="logoutButton" class="btn btn-outline">Logout</button>
+
+        <div id="seekerDashboard">
+            <h2>My Applications</h2>
+            <div id="applicationList"></div>
+            <p id="noApplications">You haven't applied for any jobs yet.</p>
+        </div>
+
+        <div id="recruiterDashboard">
+            <h2>Post a Job</h2>
+            <form id="postJobForm">
+                <label>Job Title</label>
+                <input id="newJobTitle" required>
+                <label>Company</label>
+                <input id="newCompany" required>
+                <label>Location</label>
+                <input id="newLocation" required>
+                <label>Salary</label>
+                <input id="newSalary" required>
+                <label>Job Type</label>
+                <select id="newType">
+                    <option value="full_time">Full Time</option>
+                    <option value="part_time">Part Time</option>
+                    <option value="internship">Internship</option>
+                    <option value="remote">Remote</option>
+                </select>
+                <label>Description</label>
+                <textarea id="newDescription" required></textarea>
+                <button class="btn btn-primary">Post Job</button>
+                <p id="postMessage"></p>
+            </form>
+
+            <h2>My Posted Jobs</h2>
+            <div id="recruiterJobs"></div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 Career Connect. All rights reserved.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

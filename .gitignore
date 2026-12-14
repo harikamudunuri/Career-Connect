@@ -1,0 +1,33 @@
+﻿# Python virtual environments
+.venv/
+venv/
+env/
+backend/.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment secrets
+.env
+.env.*
+
+# Database files
+*.sqlite3
+
+# Node modules
+node_modules/
+
+# Generated files
+media/
+staticfiles/
+
+# Logs
+*.log
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
+
+backend/resumes/RESUME_FOR_ATS.pdf

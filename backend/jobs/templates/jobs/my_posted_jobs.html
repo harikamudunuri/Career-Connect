@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Posted Jobs | Career Connect</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .job-card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        .button {
+            display: inline-block;
+            background: #243b55;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 5px;
+        }
+
+        .edit-button {
+            background: #2563eb;
+        }
+
+        .action-button {
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .deactivate-button {
+            background: #dc2626;
+        }
+
+        .reactivate-button {
+            background: #16a34a;
+        }
+
+        .active {
+            color: green;
+            font-weight: bold;
+        }
+
+        .inactive {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Posted Jobs</h1>
+
+    <h3>Welcome, {{ user.username }}!</h3>
+
+    <p>Manage your job postings on Career Connect.</p>
+
+    <hr>
+
+    {% if jobs %}
+
+        {% for job in jobs %}
+
+            <div class="job-card">
+
+                <h2>{{ job.title }}</h2>
+
+                <p><strong>Company:</strong> {{ job.company }}</p>
+                <p><strong>Location:</strong> {{ job.location }}</p>
+                <p><strong>Job Type:</strong> {{ job.get_job_type_display }}</p>
+                <p><strong>Salary:</strong> {{ job.salary }}</p>
+                <p>
+    <strong>Total Applicants:</strong>
+    {{ job.applicant_count }}
+</p>
+                <p><strong>Posted:</strong> {{ job.created_at|date:"d M Y" }}</p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    {% if job.is_active %}
+                        <span class="active">Active</span>
+                    {% else %}
+                        <span class="inactive">Inactive</span>
+                    {% endif %}
+                </p>
+
+                <a href="{% url 'job_detail' job.id %}" class="button">
+                    View Job
+                </a>
+
+                <a href="{% url 'edit_job' job.id %}"
+                   class="button edit-button">
+                    Edit Job
+                </a>
+
+                {% if job.is_active %}
+
+                    <form method="POST"
+                          action="{% url 'deactivate_job' job.id %}"
+                          style="display:inline;">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="action-button deactivate-button">
+                            Deactivate Job
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <form method="POST"
+                          action="{% url 'reactivate_job' job.id %}"
+                          style="display:inline;">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="action-button reactivate-button">
+                            Reactivate Job
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <h3>No Jobs Posted Yet</h3>
+
+    {% endif %}
+
+    <a href="{% url 'create_job' %}" class="button">
+        Post New Job
+    </a>
+
+    <a href="{% url 'recruiter_dashboard' %}" class="button">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
