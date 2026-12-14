@@ -10,9 +10,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 # Keep local development convenient, but default to production-safe on Railway.
+IS_RAILWAY = bool(
+    os.getenv("RAILWAY_PUBLIC_DOMAIN") or os.getenv("RAILWAY_ENVIRONMENT")
+)
 DEBUG = os.getenv(
     "DJANGO_DEBUG",
-    "False" if os.getenv("RAILWAY_ENVIRONMENT") else "True",
+    "False" if IS_RAILWAY else "True",
 ).lower() in ("1", "true", "yes")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
