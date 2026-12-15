@@ -1,26 +1,175 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Post a Job | Career Connect</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #FAF5FF, #FCE7F3, #E9D5FF);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(123, 44, 191, 0.15);
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            color: #7B2CBF;
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        form p {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #5B218A;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #E5C7F5;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+            background: #FFFBFE;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #B34DCE;
+            box-shadow: 0 0 8px rgba(183, 77, 206, 0.2);
+        }
+
+        .helptext {
+            display: block;
+            color: #888;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        ul.errorlist {
+            color: #D63384;
+            font-size: 13px;
+            margin: 5px 0 10px 20px;
+        }
+
+        .publish-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #E754A6, #7B2CBF);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .publish-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(123, 44, 191, 0.3);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #9D4EDD;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            color: #E754A6;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            .heading h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Post a New Job</h1>
-    <p>Share an opportunity with potential candidates.</p>
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
+    <div class="container">
 
-        <button type="submit">Publish Job</button>
-    </form>
+        <div class="heading">
+            <h1>Post a New Job 💼</h1>
+            <p>Share an opportunity with potential candidates.</p>
+        </div>
 
-    <p>
-        <a href="{% url 'recruiter_dashboard' %}">
-            Back to Dashboard
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="publish-btn">
+                Publish Job
+            </button>
+        </form>
+
+        <a href="{% url 'recruiter_dashboard' %}" class="back-link">
+            ← Back to Dashboard
         </a>
-    </p>
+
+    </div>
+
 </body>
 </html>

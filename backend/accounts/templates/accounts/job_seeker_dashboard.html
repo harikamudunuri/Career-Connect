@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,15 +16,15 @@
         }
 
         :root {
-            --pink: #f044a0;
-            --purple: #873bea;
-            --blue: #2688f5;
-            --orange: #ff902e;
+            --pink: #E754A6;
+            --purple: #7B2CBF;
+            --blue: #9D4EDD;
+            --orange: #F8BBD0;
         }
 
         body {
             font-family: 'Poppins', sans-serif;
-            background: #f7f3ff;
+            background: #FAF5FF;
             color: #292342;
             min-height: 100vh;
             padding: 35px 20px;
@@ -36,6 +35,7 @@
             margin: auto;
         }
 
+        /* Welcome Section */
         .welcome {
             position: relative;
             overflow: hidden;
@@ -44,11 +44,11 @@
             color: white;
             background: linear-gradient(
                 120deg,
-                #f044a0,
-                #873bea,
-                #2688f5
+                #E754A6,
+                #9D4EDD,
+                #7B2CBF
             );
-            box-shadow: 0 15px 35px rgba(135,59,234,.25);
+            box-shadow: 0 15px 35px rgba(123, 44, 191, .25);
             margin-bottom: 35px;
         }
 
@@ -79,12 +79,15 @@
             color: #fff0fb;
         }
 
+        /* Section Title */
         .section-title {
             font-size: 25px;
             margin-bottom: 20px;
             font-weight: 700;
+            color: #7B2CBF;
         }
 
+        /* Statistics */
         .stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -101,20 +104,20 @@
         }
 
         .stat-card:nth-child(2) {
-            border-color: var(--orange);
-        }
-
-        .stat-card:nth-child(3) {
             border-color: var(--purple);
         }
 
-        .stat-card:nth-child(4) {
+        .stat-card:nth-child(3) {
             border-color: var(--blue);
+        }
+
+        .stat-card:nth-child(4) {
+            border-color: var(--pink);
         }
 
         .stat-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 15px 30px rgba(135,59,234,.16);
+            box-shadow: 0 15px 30px rgba(123,44,191,.16);
         }
 
         .stat-card p {
@@ -130,17 +133,18 @@
         }
 
         .stat-card:nth-child(2) h2 {
-            color: var(--orange);
+            color: #9D4EDD;
         }
 
         .stat-card:nth-child(3) h2 {
-            color: var(--pink);
+            color: #E754A6;
         }
 
         .stat-card:nth-child(4) h2 {
-            color: var(--blue);
+            color: #7B2CBF;
         }
 
+        /* Dashboard Cards */
         .dashboard-card {
             background: white;
             margin-top: 25px;
@@ -152,12 +156,13 @@
 
         .dashboard-card:hover {
             transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(123,44,191,.12);
         }
 
         .dashboard-card h2 {
             font-size: 21px;
             margin-bottom: 9px;
-            color: #35254f;
+            color: #7B2CBF;
         }
 
         .dashboard-card p {
@@ -166,9 +171,14 @@
             font-size: 14px;
         }
 
+        /* Buttons */
         .button {
             display: inline-block;
-            background: linear-gradient(110deg, var(--pink), var(--purple));
+            background: linear-gradient(
+                110deg,
+                #E754A6,
+                #7B2CBF
+            );
             color: white;
             padding: 12px 22px;
             margin: 5px 5px 5px 0;
@@ -177,20 +187,29 @@
             font-size: 14px;
             font-weight: 600;
             transition: .3s ease;
-            box-shadow: 0 5px 15px rgba(135,59,234,.2);
+            box-shadow: 0 5px 15px rgba(123,44,191,.2);
         }
 
         .button:hover {
             transform: translateY(-3px);
-            box-shadow: 0 9px 22px rgba(135,59,234,.35);
+            box-shadow: 0 9px 22px rgba(123,44,191,.35);
         }
 
         .dashboard-card:nth-of-type(2) .button {
-            background: linear-gradient(110deg, var(--blue), var(--purple));
+            background: linear-gradient(
+                110deg,
+                #9D4EDD,
+                #E754A6
+            );
         }
 
+        /* Logout Button */
         .logout-button {
-            background: linear-gradient(110deg, #ff902e, #f044a0);
+            background: linear-gradient(
+                110deg,
+                #9D4EDD,
+                #E754A6
+            );
             color: white;
             border: none;
             padding: 12px 25px;
@@ -204,9 +223,10 @@
 
         .logout-button:hover {
             transform: translateY(-3px);
-            box-shadow: 0 8px 18px rgba(240,68,160,.3);
+            box-shadow: 0 8px 18px rgba(231,84,166,.3);
         }
 
+        /* Footer */
         .footer {
             text-align: center;
             color: #8b819f;
@@ -214,12 +234,14 @@
             padding: 30px 0 5px;
         }
 
+        /* Tablet Responsive */
         @media(max-width: 800px) {
             .stats {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
+        /* Mobile Responsive */
         @media(max-width: 500px) {
             body {
                 padding: 18px 12px;
@@ -244,15 +266,26 @@
 
 <div class="container">
 
+    <!-- Welcome Section -->
     <div class="welcome">
         <h1>Welcome to Career Connect! ✨</h1>
         <h2>Job Seeker Dashboard</h2>
+
         <p>Hello, {{ user.username }}! 👋</p>
-        <p>Discover opportunities and manage your career journey.</p>
-        <p><strong>Account Type:</strong> {{ user.get_role_display }}</p>
+
+        <p>
+            Discover opportunities and manage your career journey.
+        </p>
+
+        <p>
+            <strong>Account Type:</strong> {{ user.get_role_display }}
+        </p>
     </div>
 
-    <h2 class="section-title">📊 My Application Overview</h2>
+    <!-- Application Overview -->
+    <h2 class="section-title">
+        📊 My Application Overview
+    </h2>
 
     <div class="stats">
 
@@ -278,36 +311,50 @@
 
     </div>
 
+    <!-- Find Jobs -->
     <div class="dashboard-card">
         <h2>🔎 Find Your Dream Job</h2>
-        <p>Explore available jobs and apply for exciting opportunities.</p>
+
+        <p>
+            Explore available jobs and apply for exciting opportunities.
+        </p>
 
         <a href="{% url 'job_list' %}" class="button">
             Browse Jobs →
         </a>
     </div>
 
+    <!-- My Applications -->
     <div class="dashboard-card">
         <h2>📋 My Applications</h2>
-        <p>Track your applications and check their current status.</p>
+
+        <p>
+            Track your applications and check their current status.
+        </p>
 
         <a href="{% url 'my_applications' %}" class="button">
             View My Applications →
         </a>
     </div>
 
+    <!-- Account Section -->
     <div class="dashboard-card">
         <h2>⚙️ Account</h2>
-        <p>Ready to leave your dashboard?</p>
+
+        <p>
+            Ready to leave your dashboard?
+        </p>
 
         <form method="POST" action="{% url 'logout' %}">
             {% csrf_token %}
+
             <button type="submit" class="logout-button">
                 Logout
             </button>
         </form>
     </div>
 
+    <!-- Footer -->
     <div class="footer">
         © 2026 Career Connect | Your Career, Your Future 💗
     </div>

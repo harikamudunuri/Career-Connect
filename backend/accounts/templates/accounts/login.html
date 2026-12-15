@@ -1,26 +1,284 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Login | Career Connect</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+
+            background: linear-gradient(
+                135deg,
+                #FAF5FF,
+                #FCE4F1,
+                #EDE0FF
+            );
+
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 20px;
+        }
+
+        /* Main Login Container */
+
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+
+            background: white;
+
+            padding: 45px 40px;
+
+            border-radius: 25px;
+
+            box-shadow: 0 15px 40px rgba(123,44,191,.15);
+
+            text-align: center;
+        }
+
+        /* Welcome Heading */
+
+        h1 {
+            color: #2688F5;
+
+            font-size: 32px;
+
+            font-weight: 800;
+
+            margin-bottom: 10px;
+        }
+
+        /* Career Connect Heading */
+
+        .brand {
+            font-size: 25px;
+
+            font-weight: 800;
+
+            margin-bottom: 12px;
+        }
+
+        .career {
+            color: #7B2CBF;
+        }
+
+        .connect {
+            color: #E754A6;
+        }
+
+        .subtitle {
+            color: #77718B;
+
+            font-size: 14px;
+
+            margin-bottom: 30px;
+        }
+
+        /* Form Styling */
+
+        form {
+            text-align: left;
+        }
+
+        form p {
+            margin-bottom: 18px;
+            color: #49345F;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        form input {
+            width: 100%;
+
+            padding: 13px 15px;
+
+            border: 1.5px solid #E4D5F5;
+
+            border-radius: 10px;
+
+            font-family: inherit;
+
+            font-size: 14px;
+
+            outline: none;
+
+            transition: .3s ease;
+        }
+
+        form input:focus {
+            border-color: #9D4EDD;
+
+            box-shadow: 0 0 8px rgba(157,78,221,.2);
+        }
+
+        /* Login Button */
+
+        .login-button {
+            width: 100%;
+
+            padding: 14px;
+
+            margin-top: 10px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            background: linear-gradient(
+                110deg,
+                #E754A6,
+                #9D4EDD,
+                #7B2CBF
+            );
+
+            color: white;
+
+            font-family: inherit;
+
+            font-size: 16px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: .3s ease;
+
+            box-shadow: 0 6px 18px rgba(123,44,191,.25);
+        }
+
+        .login-button:hover {
+            transform: translateY(-3px);
+
+            box-shadow: 0 10px 25px rgba(123,44,191,.35);
+        }
+
+        /* Register Link */
+
+        .register-text {
+            margin-top: 25px;
+
+            font-size: 14px;
+
+            color: #77718B;
+        }
+
+        .register-text a {
+            color: #E754A6;
+
+            font-weight: 700;
+
+            text-decoration: none;
+
+            transition: .3s ease;
+        }
+
+        .register-text a:hover {
+            color: #7B2CBF;
+
+            text-decoration: underline;
+        }
+
+        /* Footer */
+
+        .footer {
+            margin-top: 30px;
+
+            color: #A49AAF;
+
+            font-size: 12px;
+        }
+
+        /* Mobile Responsive */
+
+        @media(max-width: 500px) {
+
+            .login-container {
+                padding: 35px 23px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+
+        }
+
+    </style>
 </head>
+
 <body>
 
-    <h1>Welcome Back!</h1>
-    <p>Login to your Career Connect account.</p>
+    <div class="login-container">
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
+        <!-- Welcome Heading -->
 
-        <button type="submit">Login</button>
-    </form>
+        <h1>Welcome Back!</h1>
 
-    <p>Don't have an account?
-        <a href="{% url 'register' %}">Register here</a>
-    </p>
+        <!-- Brand Name -->
+
+        <div class="brand">
+            <span class="career">Career</span>
+            <span class="connect">Connect</span>
+        </div>
+
+        <p class="subtitle">
+            Login to your Career Connect account.
+        </p>
+
+        <!-- Login Form -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="login-button">
+                Login →
+            </button>
+
+        </form>
+
+        <!-- Register Link -->
+
+        <p class="register-text">
+            Don't have an account?
+            <a href="{% url 'register' %}">
+                Register here
+            </a>
+        </p>
+
+        <!-- Footer -->
+
+        <div class="footer">
+            © 2026 Career Connect | Your Career, Your Future 💗
+        </div>
+
+    </div>
 
 </body>
 </html>
