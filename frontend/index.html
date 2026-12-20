@@ -1,18 +1,29 @@
 
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#8052c7">
+
     <title>Career Connect | Find Your Future</title>
-    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/script.js' %}" defer></script>
 </head>
 <body>
 
 <header class="navbar">
-    <a href="#home" class="logo">Career<span>Connect</span></a>
+    <a href="#home" class="logo">
+        <span class="career">Career</span><span class="connect">Connect</span>
+    </a>
 
-    <button id="menuToggle" class="menu-toggle">☰</button>
+    <button id="menuToggle" class="menu-toggle" type="button"
+            aria-label="Toggle navigation">☰</button>
 
     <nav id="navLinks">
         <a href="#home">Home</a>
@@ -20,22 +31,32 @@
         <a href="#about">About</a>
     </nav>
 
-    <div id="navButtons">
-        <a href="#login" class="btn btn-outline">Login</a>
-        <a href="#register" class="btn btn-primary">Register</a>
+    <div class="nav-actions">
+        <button id="themeToggle" class="theme-toggle" type="button">
+            🌙 Dark Mode
+        </button>
+
+        <div id="navButtons">
+            <a href="#login" class="btn btn-outline">Login</a>
+            <a href="#register" class="btn btn-primary">Register</a>
+        </div>
     </div>
 </header>
 
 <main>
     <section class="page active" id="home">
         <div class="hero">
-            <h1>Find Your Dream Job Today</h1>
-            <p>Connect with opportunities and build your future.</p>
-            <form id="heroSearch" class="search-form">
-                <input id="heroKeyword" placeholder="Job title or company">
-                <input id="heroLocation" placeholder="Location">
-                <button class="btn btn-primary">Search Jobs</button>
-            </form>
+            <div class="hero-content">
+                <p class="hero-tag">YOUR NEXT OPPORTUNITY STARTS HERE</p>
+                <h1>Find Your Dream Job Today</h1>
+                <p>Connect with opportunities and build your future.</p>
+
+                <form id="heroSearch" class="search-form">
+                    <input id="heroKeyword" placeholder="Job title or company">
+                    <input id="heroLocation" placeholder="Location">
+                    <button type="submit" class="btn btn-primary">Search Jobs</button>
+                </form>
+            </div>
         </div>
 
         <section class="section">
@@ -57,9 +78,11 @@
 
     <section class="page section" id="jobs">
         <h1>Find Jobs</h1>
+
         <div class="filter-bar">
             <input id="jobSearch" placeholder="Search job title or company">
             <input id="locationSearch" placeholder="Location">
+
             <select id="jobType">
                 <option value="">All Job Types</option>
                 <option value="Full Time">Full Time</option>
@@ -67,63 +90,82 @@
                 <option value="Internship">Internship</option>
                 <option value="Remote">Remote</option>
             </select>
+
             <select id="sortJobs">
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
             </select>
-            <button id="filterButton" class="btn btn-primary">Filter</button>
-            <button id="clearFilters" class="btn btn-outline">Clear</button>
+
+            <button id="filterButton" type="button" class="btn btn-primary">Filter</button>
+            <button id="clearFilters" type="button" class="btn btn-outline">Clear</button>
         </div>
+
         <p><span id="jobCount">0</span> jobs found</p>
         <div id="allJobs" class="job-grid"></div>
         <p id="noJobs" hidden>No jobs found.</p>
     </section>
 
     <section class="page section" id="jobDetails">
-        <button id="backToJobs" class="btn btn-outline">← Back to Jobs</button>
+        <button id="backToJobs" type="button" class="btn btn-outline">← Back to Jobs</button>
         <div id="jobDetailsContent"></div>
     </section>
 
     <section class="page section form-section" id="login">
-        <h1>Login</h1>
+        <h1>Welcome Back!</h1>
+        <p>Login to continue your career journey.</p>
+
         <form id="loginForm">
-            <label>Email</label>
-            <input type="email" id="loginEmail" required>
-            <label>Password</label>
-            <input type="password" id="loginPassword" required>
-            <label>Login As</label>
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" required autocomplete="email">
+
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" required autocomplete="current-password">
+
+            <label for="loginRole">Login As</label>
             <select id="loginRole">
                 <option value="job_seeker">Job Seeker</option>
                 <option value="recruiter">Recruiter</option>
             </select>
-            <button class="btn btn-primary">Login</button>
-            <p id="loginMessage"></p>
+
+            <button type="submit" class="btn btn-primary">Login</button>
+            <p id="loginMessage" role="status" aria-live="polite"></p>
         </form>
+
+        <p>Don't have an account? <a href="#register">Register here</a></p>
     </section>
 
     <section class="page section form-section" id="register">
-        <h1>Create Account</h1>
+        <h1>Create Your Account</h1>
+        <p>Join Career Connect today.</p>
+
         <form id="registerForm">
-            <label>Full Name</label>
-            <input id="regName" required>
-            <label>Email</label>
-            <input type="email" id="regEmail" required>
-            <label>Password</label>
-            <input type="password" id="regPassword" required>
-            <label>Register As</label>
+            <label for="regName">Full Name</label>
+            <input id="regName" required autocomplete="name">
+
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" required autocomplete="email">
+
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" required autocomplete="new-password">
+
+            <label for="regRole">Register As</label>
             <select id="regRole">
                 <option value="job_seeker">Job Seeker</option>
                 <option value="recruiter">Recruiter</option>
             </select>
-            <button class="btn btn-primary">Register</button>
-            <p id="registerMessage"></p>
+
+            <button type="submit" class="btn btn-primary">Create Account</button>
+            <p id="registerMessage" role="status" aria-live="polite"></p>
         </form>
+
+        <p>Already registered? <a href="#login">Login here</a></p>
     </section>
 
     <section class="page section" id="dashboard">
         <h1 id="welcomeMessage">Welcome</h1>
         <p id="dashboardRole"></p>
-        <button id="logoutButton" class="btn btn-outline">Logout</button>
+
+        <button id="logoutButton" type="button" class="btn btn-outline">Logout</button>
 
         <div id="seekerDashboard">
             <h2>My Applications</h2>
@@ -133,26 +175,33 @@
 
         <div id="recruiterDashboard">
             <h2>Post a Job</h2>
+
             <form id="postJobForm">
-                <label>Job Title</label>
+                <label for="newJobTitle">Job Title</label>
                 <input id="newJobTitle" required>
-                <label>Company</label>
+
+                <label for="newCompany">Company</label>
                 <input id="newCompany" required>
-                <label>Location</label>
+
+                <label for="newLocation">Location</label>
                 <input id="newLocation" required>
-                <label>Salary</label>
+
+                <label for="newSalary">Salary</label>
                 <input id="newSalary" required>
-                <label>Job Type</label>
+
+                <label for="newType">Job Type</label>
                 <select id="newType">
                     <option value="full_time">Full Time</option>
                     <option value="part_time">Part Time</option>
                     <option value="internship">Internship</option>
                     <option value="remote">Remote</option>
                 </select>
-                <label>Description</label>
+
+                <label for="newDescription">Description</label>
                 <textarea id="newDescription" required></textarea>
-                <button class="btn btn-primary">Post Job</button>
-                <p id="postMessage"></p>
+
+                <button type="submit" class="btn btn-primary">Post Job</button>
+                <p id="postMessage" role="status" aria-live="polite"></p>
             </form>
 
             <h2>My Posted Jobs</h2>
@@ -165,6 +214,5 @@
     <p>© 2026 Career Connect. All rights reserved.</p>
 </footer>
 
-<script src="script.js"></script>
 </body>
 </html>
