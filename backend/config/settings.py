@@ -33,14 +33,13 @@ DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = [
     'career-connect-production-dfb3bf30.up.railway.app',
-    'career-connect-production-5ca02761.up.railway.app',
     'localhost',
     '127.0.0.1',
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://career-connect-production-dfb3bf30.up.railway.app',
-    'https://career-connect-production-5ca02761.up.railway.app',
+    
 ]
 
 
