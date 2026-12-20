@@ -927,3 +927,66 @@ footer {
         padding: 22px;
     }
 }
+
+/* CAREER CONNECT - THEME FIX */
+
+body {
+    background: var(--page-bg, #f8fafc);
+    color: var(--text, #334155);
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+header.navbar {
+    background: var(--card-bg, #ffffff);
+    color: var(--text, #334155);
+}
+
+main {
+    background: var(--page-bg, #f8fafc);
+}
+
+.section,
+.page {
+    color: var(--text, #334155);
+}
+
+.job-card,
+.detail-card,
+.auth-card,
+.stats {
+    background: var(--card-bg, #ffffff);
+    color: var(--text, #334155);
+    border: 1px solid var(--border, #e2e8f0);
+}
+
+input,
+select,
+textarea {
+    background: var(--input-bg, #ffffff);
+    color: var(--text, #334155);
+    border: 1px solid var(--border, #e2e8f0);
+}
+
+footer.footer {
+    background: var(--card-bg, #ffffff);
+    color: var(--text, #334155);
+}
+
+body.dark-mode {
+    background: #0b1120 !important;
+    color: #e2e8f0;
+}
+
+body.dark-mode main,
+body.dark-mode .page {
+    background: #0b1120;
+}
+
+body.dark-mode .navbar,
+body.dark-mode .job-card,
+body.dark-mode .detail-card,
+body.dark-mode .stats,
+body.dark-mode .footer {
+    background: #151f32;
+    color: #e2e8f0;
+}
