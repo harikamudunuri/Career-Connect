@@ -5,323 +5,171 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Login | Career Connect</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        :root {
-            --background: #faf5ff;
-            --card: #ffffff;
-            --text: #352342;
-            --muted: #81738d;
-            --input: #ffffff;
-            --border: #e8d8f3;
-            --pink: #e754a6;
-            --purple: #7b2cbf;
-            --shadow: rgba(123, 44, 191, 0.13);
-        }
-
-        body.dark-mode {
-            --background: #100d1c;
-            --card: #1d172b;
-            --text: #f5eafa;
-            --muted: #b9a9c8;
-            --input: #292039;
-            --border: #493457;
-            --shadow: rgba(0, 0, 0, 0.35);
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            min-height: 100vh;
-            background: linear-gradient(135deg, var(--background), #fce4f1, #ede0ff);
-            color: var(--text);
-            transition: background .3s ease, color .3s ease;
-        }
-
-        body.dark-mode {
-            background: linear-gradient(135deg, #100d1c, #211329, #17152e);
-        }
-
-        /* NAVBAR */
-
-        .navbar {
-            width: 100%;
-            padding: 17px 7%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 25px;
-            background: var(--card);
-            box-shadow: 0 4px 20px var(--shadow);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .logo {
-            font-size: 25px;
-            font-weight: 800;
-            letter-spacing: -.8px;
-            white-space: nowrap;
-        }
-
-        .career {
-            color: #e754a6;
-        }
-
-        .connect {
-            color: #7b2cbf;
-        }
-
-        body.dark-mode .connect {
-            color: #c58aff;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 27px;
-            flex-wrap: wrap;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 500;
-            transition: .3s;
-        }
-
-        .nav-links a:hover {
-            color: var(--pink);
-        }
-
-        .nav-links .register-link {
-            padding: 10px 20px;
-            border-radius: 25px;
-            color: white;
-            background: linear-gradient(110deg, #e754a6, #7b2cbf);
-        }
-
-        .theme-toggle {
-            border: 1px solid var(--border);
-            background: var(--input);
-            color: var(--text);
-            border-radius: 25px;
-            padding: 9px 14px;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: .3s;
-        }
-
-        .theme-toggle:hover {
-            border-color: var(--pink);
-            transform: translateY(-2px);
-        }
-
-        /* PAGE LAYOUT */
-
-        .page-wrapper {
+        .auth-page {
             min-height: calc(100vh - 75px);
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 65px 20px;
+            padding: 55px 20px;
         }
 
-        .login-container {
+        .auth-card {
             width: 100%;
             max-width: 460px;
-            background: var(--card);
-            padding: 43px 42px;
-            border-radius: 25px;
-            box-shadow: 0 18px 50px var(--shadow);
+            padding: 42px;
+            border-radius: 24px;
+            background: var(--card-bg);
             border: 1px solid var(--border);
+            box-shadow: var(--shadow);
             text-align: center;
-            transition: .3s;
         }
 
-        .login-container:hover {
-            box-shadow: 0 22px 55px var(--shadow);
-        }
-
-        .login-icon {
-            width: 75px;
-            height: 75px;
+        .auth-icon {
+            width: 72px;
+            height: 72px;
             margin: 0 auto 20px;
+            display: grid;
+            place-items: center;
             border-radius: 22px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 35px;
             background: linear-gradient(135deg, #fce0f1, #ead9ff);
+            font-size: 34px;
         }
 
-        .welcome {
-            font-size: 29px;
+        .auth-card h1 {
+            color: var(--heading);
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .auth-brand {
+            font-size: 23px;
             font-weight: 800;
             margin-bottom: 12px;
-            color: var(--text);
         }
 
-        .brand {
-            font-size: 24px;
-            font-weight: 800;
-            margin-bottom: 12px;
+        .career {
+            color: #e34d9b;
         }
 
-        .subtitle {
+        .connect {
+            color: #8052c7;
+        }
+
+        .auth-subtitle {
             color: var(--muted);
             font-size: 13px;
             line-height: 1.8;
-            margin-bottom: 30px;
+            margin-bottom: 28px;
         }
 
-        /* DJANGO FORM */
-
-        form {
+        .auth-form {
             text-align: left;
         }
 
-        form p {
-            margin-bottom: 21px;
+        .auth-form p {
+            margin-bottom: 18px;
             color: var(--text);
             font-size: 13px;
             font-weight: 600;
         }
 
-        form label {
+        .auth-form label {
             display: block;
-            margin-bottom: 9px;
+            margin-bottom: 8px;
         }
 
-        form input {
+        .auth-form input {
             width: 100%;
-            padding: 14px 15px;
-            border: 1.5px solid var(--border);
-            border-radius: 11px;
-            background: var(--input);
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--input-bg);
             color: var(--text);
             font-family: inherit;
             font-size: 14px;
+        }
+
+        .auth-form input:focus {
             outline: none;
-            transition: .3s;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(128, 82, 199, .12);
         }
 
-        form input:focus {
-            border-color: #b14bd2;
-            box-shadow: 0 0 0 4px rgba(183, 75, 210, .12);
-        }
-
-        form ul.errorlist {
+        .auth-form ul.errorlist {
             color: #e04475;
             font-size: 12px;
-            margin: 7px 0;
             padding-left: 18px;
+            margin: 6px 0;
         }
 
-        .error-message {
+        .auth-error {
             color: #e04475;
             font-size: 13px;
-            margin-bottom: 15px;
+            margin-bottom: 16px;
             text-align: left;
         }
 
-        .login-button {
+        .auth-submit {
             width: 100%;
             padding: 14px;
             margin-top: 8px;
             border: none;
             border-radius: 11px;
-            background: linear-gradient(110deg, #e754a6, #9d4edd, #7b2cbf);
+            background: var(--gradient);
             color: white;
             font-family: inherit;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 7px 20px rgba(123, 44, 191, .22);
             transition: .3s;
         }
 
-        .login-button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 11px 25px rgba(123, 44, 191, .3);
+        .auth-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(128, 82, 199, .25);
         }
 
-        /* REGISTER */
-
-        .register-text {
-            margin-top: 27px;
-            padding-top: 22px;
+        .auth-bottom {
+            margin-top: 25px;
+            padding-top: 20px;
             border-top: 1px solid var(--border);
             color: var(--muted);
             font-size: 13px;
         }
 
-        .register-text a {
+        .auth-bottom a {
             color: var(--pink);
             font-weight: 700;
             text-decoration: none;
-            margin-left: 4px;
         }
 
-        .register-text a:hover {
-            color: var(--purple);
-            text-decoration: underline;
-        }
-
-        .footer {
-            margin-top: 30px;
+        .auth-footer {
+            margin-top: 25px;
             color: var(--muted);
             font-size: 11px;
         }
 
-        /* MOBILE */
-
-        @media (max-width: 760px) {
-            .navbar {
-                padding: 16px 5%;
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .nav-links {
-                justify-content: center;
-                gap: 15px;
-            }
+        .auth-navbar {
+            position: relative;
         }
 
         @media (max-width: 480px) {
-            .login-container {
-                padding: 35px 23px;
+            .auth-card {
+                padding: 32px 22px;
             }
 
-            .welcome {
-                font-size: 25px;
-            }
-
-            .nav-links {
-                gap: 12px;
-            }
-
-            .nav-links a {
-                font-size: 11px;
-            }
-
-            .theme-toggle {
-                font-size: 11px;
-                padding: 8px 11px;
+            .auth-card h1 {
+                font-size: 24px;
             }
         }
     </style>
@@ -329,84 +177,82 @@
 
 <body>
 
-    <!-- NAVIGATION BAR -->
-
-    <header class="navbar">
-
-        <div class="logo">
+    <header class="navbar auth-navbar">
+        <a href="{% url 'home' %}" class="logo" style="text-decoration:none;">
             <span class="career">Career</span>
             <span class="connect">Connect</span>
-        </div>
+        </a>
 
         <nav class="nav-links">
             <a href="{% url 'home' %}">Home</a>
             <a href="{% url 'job_list' %}">Find Jobs</a>
-            <a href="{% url 'home' %}#features">About</a>
-
-            <a href="{% url 'register' %}" class="register-link">
-                Register
-            </a>
+            <a href="{% url 'register' %}">Register</a>
 
             <button type="button" class="theme-toggle" id="themeToggle">
                 🌙 Dark Mode
             </button>
         </nav>
-
     </header>
 
-    <!-- LOGIN PAGE -->
+    <main class="auth-page">
 
-    <main class="page-wrapper">
+        <section class="auth-card">
 
-        <div class="login-container">
+            <div class="auth-icon">👋</div>
 
-            <div class="login-icon">👋</div>
+            <h1>Welcome Back!</h1>
 
-            <h1 class="welcome">Welcome Back!</h1>
-
-            <div class="brand">
+            <div class="auth-brand">
                 <span class="career">Career</span>
                 <span class="connect">Connect</span>
             </div>
 
-            <p class="subtitle">
+            <p class="auth-subtitle">
                 Login to your account and continue building
                 your professional future.
             </p>
 
-            <form method="POST">
+            <form method="POST" class="auth-form">
                 {% csrf_token %}
 
                 {% if form.non_field_errors %}
-                    <div class="error-message">
+                    <div class="auth-error">
                         {{ form.non_field_errors }}
                     </div>
                 {% endif %}
 
                 {{ form.as_p }}
 
-                <button type="submit" class="login-button">
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit" class="auth-submit">
                     Login to Your Account →
                 </button>
             </form>
 
-            <p class="register-text">
+            <p class="auth-bottom">
                 Don't have an account?
                 <a href="{% url 'register' %}">Create Account</a>
             </p>
 
-            <div class="footer">
+            <div class="auth-footer">
                 © 2026 Career Connect | Your Career, Your Future 💗
             </div>
 
-        </div>
+        </section>
 
     </main>
 
-    <!-- DARK MODE SCRIPT -->
-
     <script>
         const themeToggle = document.getElementById("themeToggle");
+
+        function applyTheme() {
+            const savedTheme = localStorage.getItem("careerConnectTheme");
+            document.body.classList.toggle("dark-mode", savedTheme === "dark");
+            updateThemeButton();
+        }
 
         function updateThemeButton() {
             const isDark = document.body.classList.contains("dark-mode");
@@ -416,20 +262,10 @@
                 : "🌙 Dark Mode";
         }
 
-        // Load saved theme
-        const savedTheme = localStorage.getItem("careerConnectTheme");
+        applyTheme();
 
-        if (savedTheme === "dark") {
-            document.body.classList.add("dark-mode");
-        }
-
-        updateThemeButton();
-
-        // Toggle theme
         themeToggle.addEventListener("click", function () {
-            document.body.classList.toggle("dark-mode");
-
-            const isDark = document.body.classList.contains("dark-mode");
+            const isDark = document.body.classList.toggle("dark-mode");
 
             localStorage.setItem(
                 "careerConnectTheme",
