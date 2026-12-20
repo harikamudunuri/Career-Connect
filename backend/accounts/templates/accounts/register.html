@@ -1,3 +1,5 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,286 +11,456 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --page-bg: #faf5ff;
+            --card-bg: #ffffff;
+            --text: #352342;
+            --muted: #81738d;
+            --input-bg: #fffcff;
+            --border: #e8d8f3;
+            --shadow: rgba(123, 44, 191, .13);
+        }
+
+        body.dark-mode {
+            --page-bg: #100d1c;
+            --card-bg: #1d172b;
+            --text: #f5eafa;
+            --muted: #b9a9c8;
+            --input-bg: #292039;
+            --border: #493457;
+            --shadow: rgba(0, 0, 0, .35);
         }
 
         body {
             font-family: 'Poppins', sans-serif;
-
-            background: linear-gradient(
-                135deg,
-                #FAF5FF,
-                #FCE4F1,
-                #EDE0FF
-            );
-
             min-height: 100vh;
-
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            padding: 25px 15px;
+            background: linear-gradient(135deg, var(--page-bg), #fce4f1, #ede0ff);
+            color: var(--text);
+            transition: background .3s ease, color .3s ease;
         }
 
-        /* Register Container */
+        body.dark-mode {
+            background: linear-gradient(135deg, #100d1c, #211329, #17152e);
+        }
 
-        .register-container {
+        /* NAVIGATION */
+
+        .navbar {
             width: 100%;
-            max-width: 480px;
-
-            background: white;
-
-            padding: 40px;
-
-            border-radius: 25px;
-
-            box-shadow: 0 15px 40px rgba(123,44,191,.15);
-
-            text-align: center;
+            padding: 17px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 20px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
-        /* Main Heading */
-
-        h1 {
-            font-size: 29px;
+        .logo {
+            font-size: 25px;
             font-weight: 800;
-
-            margin-bottom: 12px;
-
-            line-height: 1.4;
+            letter-spacing: -.8px;
+            white-space: nowrap;
         }
 
         .career {
-            color: #7B2CBF;
+            color: #e754a6;
         }
 
         .connect {
-            color: #E754A6;
+            color: #7b2cbf;
+        }
+
+        body.dark-mode .connect {
+            color: #c58aff;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 27px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            color: #e754a6;
+        }
+
+        .nav-links .login-link {
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            background: linear-gradient(110deg, #e754a6, #7b2cbf);
+        }
+
+        .theme-toggle {
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text);
+            border-radius: 25px;
+            padding: 9px 14px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .theme-toggle:hover {
+            border-color: #e754a6;
+            transform: translateY(-2px);
+        }
+
+        /* MAIN PAGE */
+
+        .page-wrapper {
+            min-height: calc(100vh - 75px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 55px 18px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 510px;
+            padding: 42px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            box-shadow: 0 18px 50px var(--shadow);
+            text-align: center;
+            transition: .3s;
+        }
+
+        .register-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+            border-radius: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 35px;
+            background: linear-gradient(135deg, #fce0f1, #ead9ff);
+        }
+
+        .heading {
+            font-size: 29px;
+            font-weight: 800;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 12px;
         }
 
         .subtitle {
-            color: #77718B;
-            font-size: 14px;
-            margin-bottom: 28px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 30px;
         }
 
-        /* Form */
+        /* FORM */
 
         form {
             text-align: left;
         }
 
         form p {
-            margin-bottom: 17px;
-
-            color: #49345F;
-
-            font-size: 14px;
-
-            font-weight: 500;
+            margin-bottom: 19px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
         }
 
         form label {
             display: block;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
         }
 
         form input,
         form select,
         form textarea {
+            display: block;
             width: 100%;
-
-            padding: 12px 14px;
-
-            border: 1.5px solid #E4D5F5;
-
-            border-radius: 10px;
-
+            padding: 13px 15px;
+            border: 1.5px solid var(--border);
+            border-radius: 11px;
+            background: var(--input-bg);
+            color: var(--text);
             font-family: inherit;
-
-            font-size: 14px;
-
+            font-size: 13px;
             outline: none;
-
-            transition: .3s ease;
-
-            background: #FFFCFF;
+            transition: .3s;
         }
 
         form input:focus,
         form select:focus,
         form textarea:focus {
-            border-color: #9D4EDD;
-
-            box-shadow: 0 0 8px rgba(157,78,221,.2);
+            border-color: #b14bd2;
+            box-shadow: 0 0 0 4px rgba(183, 75, 210, .12);
         }
-
-        /* Help Text */
 
         form .helptext {
             display: block;
-
+            margin-top: 7px;
+            color: var(--muted);
             font-size: 11px;
-
-            color: #9286A3;
-
-            margin-top: 5px;
+            font-weight: 400;
+            line-height: 1.7;
         }
 
         form ul {
             margin: 8px 0 0 20px;
-
-            color: #9286A3;
-
+            color: var(--muted);
             font-size: 11px;
+            font-weight: 400;
+            line-height: 1.8;
         }
 
-        /* Register Button */
+        form ul.errorlist,
+        .errorlist {
+            color: #e04475;
+        }
+
+        .error-message {
+            color: #e04475;
+            font-size: 12px;
+            text-align: left;
+            margin-bottom: 16px;
+        }
+
+        /* BUTTON */
 
         .register-button {
             width: 100%;
-
-            padding: 14px;
-
-            margin-top: 12px;
-
+            padding: 15px;
+            margin-top: 8px;
             border: none;
-
-            border-radius: 10px;
-
-            background: linear-gradient(
-                110deg,
-                #E754A6,
-                #9D4EDD,
-                #7B2CBF
-            );
-
+            border-radius: 11px;
+            background: linear-gradient(110deg, #e754a6, #9d4edd, #7b2cbf);
             color: white;
-
             font-family: inherit;
-
-            font-size: 16px;
-
+            font-size: 15px;
             font-weight: 600;
-
             cursor: pointer;
-
-            transition: .3s ease;
-
-            box-shadow: 0 6px 18px rgba(123,44,191,.25);
+            box-shadow: 0 7px 20px rgba(123, 44, 191, .22);
+            transition: .3s;
         }
 
         .register-button:hover {
             transform: translateY(-3px);
-
-            box-shadow: 0 10px 25px rgba(123,44,191,.35);
+            box-shadow: 0 11px 25px rgba(123, 44, 191, .3);
         }
 
-        /* Login Link */
+        /* LOGIN LINK */
 
         .login-text {
-            margin-top: 24px;
-
-            font-size: 14px;
-
-            color: #77718B;
+            margin-top: 26px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
         }
 
         .login-text a {
-            color: #E754A6;
-
+            color: #e754a6;
             font-weight: 700;
-
             text-decoration: none;
-
-            transition: .3s ease;
+            margin-left: 4px;
         }
 
         .login-text a:hover {
-            color: #7B2CBF;
-
+            color: #7b2cbf;
             text-decoration: underline;
         }
 
-        /* Footer */
-
         .footer {
             margin-top: 28px;
-
-            color: #A49AAF;
-
-            font-size: 12px;
+            color: var(--muted);
+            font-size: 11px;
         }
 
-        /* Mobile Responsive */
+        /* RESPONSIVE */
 
-        @media(max-width: 500px) {
-
-            .register-container {
-                padding: 30px 22px;
+        @media (max-width: 760px) {
+            .navbar {
+                flex-direction: column;
+                padding: 16px 5%;
+                gap: 15px;
             }
 
-            h1 {
+            .nav-links {
+                justify-content: center;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .register-container {
+                padding: 32px 22px;
+            }
+
+            .heading {
                 font-size: 24px;
             }
 
-        }
+            .nav-links {
+                gap: 12px;
+            }
 
+            .nav-links a {
+                font-size: 11px;
+            }
+
+            .theme-toggle {
+                font-size: 11px;
+                padding: 8px 11px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-    <div class="register-container">
+    <!-- NAVIGATION BAR -->
 
-        <!-- Heading -->
+    <header class="navbar">
 
-        <h1>
-            Create Your
+        <div class="logo">
             <span class="career">Career</span>
             <span class="connect">Connect</span>
-            Account ✨
-        </h1>
-
-        <p class="subtitle">
-            Join Career Connect and start your career journey!
-        </p>
-
-        <!-- Registration Form -->
-
-        <form method="POST">
-
-            {% csrf_token %}
-
-            {{ form.as_p }}
-
-            <button type="submit" class="register-button">
-                Create Account →
-            </button>
-
-        </form>
-
-        <!-- Login Link -->
-
-        <p class="login-text">
-            Already have an account?
-            <a href="{% url 'login' %}">
-                Login here
-            </a>
-        </p>
-
-        <!-- Footer -->
-
-        <div class="footer">
-            © 2026 Career Connect | Your Career, Your Future 💗
         </div>
 
-    </div>
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'job_list' %}">Find Jobs</a>
+            <a href="{% url 'home' %}#features">About</a>
+
+            <a href="{% url 'login' %}" class="login-link">
+                Login
+            </a>
+
+            <button type="button" class="theme-toggle" id="themeToggle">
+                🌙 Dark Mode
+            </button>
+        </nav>
+
+    </header>
+
+    <!-- REGISTRATION SECTION -->
+
+    <main class="page-wrapper">
+
+        <div class="register-container">
+
+            <div class="register-icon">✨</div>
+
+            <h1 class="heading">
+                Create Your Account
+            </h1>
+
+            <div class="brand">
+                <span class="career">Career</span>
+                <span class="connect">Connect</span>
+            </div>
+
+            <p class="subtitle">
+                Join our professional community and take
+                the next step towards your dream career.
+            </p>
+
+            <!-- DJANGO REGISTRATION FORM -->
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="error-message">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="register-button">
+                    Create My Account →
+                </button>
+            </form>
+
+            <p class="login-text">
+                Already have an account?
+                <a href="{% url 'login' %}">Login here</a>
+            </p>
+
+            <div class="footer">
+                © 2026 Career Connect | Your Career, Your Future 💗
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- DARK MODE -->
+
+    <script>
+        const themeToggle = document.getElementById("themeToggle");
+
+        function updateThemeButton() {
+            const isDark = document.body.classList.contains("dark-mode");
+
+            themeToggle.textContent = isDark
+                ? "☀️ Light Mode"
+                : "🌙 Dark Mode";
+        }
+
+        // Restore previously selected theme
+        const savedTheme = localStorage.getItem("careerConnectTheme");
+
+        if (savedTheme === "dark") {
+            document.body.classList.add("dark-mode");
+        }
+
+        updateThemeButton();
+
+        // Switch between light and dark mode
+        themeToggle.addEventListener("click", function () {
+            document.body.classList.toggle("dark-mode");
+
+            const isDark = document.body.classList.contains("dark-mode");
+
+            localStorage.setItem(
+                "careerConnectTheme",
+                isDark ? "dark" : "light"
+            );
+
+            updateThemeButton();
+        });
+    </script>
 
 </body>
 </html>
