@@ -1,9 +1,13 @@
 
+"use strict";
+
+/* =====================================================
+   CAREER CONNECT - COMPLETE DJANGO FRONTEND JAVASCRIPT
+===================================================== */
+
 console.log("Career Connect JavaScript loaded");
 
-// ============================================
-// CAREER CONNECT - DJANGO CONNECTED FRONTEND
-// ============================================
+/* ---------- API ENDPOINTS ---------- */
 
 const API = {
     jobs: "/jobs/api/",
@@ -17,14 +21,14 @@ const API = {
     createJob: "/api/jobs/create/"
 };
 
+/* ---------- APPLICATION STATE ---------- */
+
 let jobs = [];
 let currentUser = null;
 let applications = [];
 let selectedJobId = null;
 
-// ============================================
-// BASIC HELPERS
-// ============================================
+/* ---------- BASIC HELPERS ---------- */
 
 function getElement(id) {
     return document.getElementById(id);
@@ -42,10 +46,11 @@ function escapeHTML(value) {
 
 function showMessage(elementId, message, success = false) {
     const element = getElement(elementId);
+
     if (!element) return;
 
     element.textContent = message;
-    element.style.color = success ? "green" : "red";
+    element.style.color = success ? "#16a34a" : "#dc2626";
 }
 
 function getCookie(name) {
@@ -64,9 +69,20 @@ function getCookie(name) {
     return null;
 }
 
-// ============================================
-// CSRF AND API REQUESTS
-// ============================================
+function getJobType(job) {
+    const type = job.job_type || job.type || "";
+
+    const labels = {
+        full_time: "Full Time",
+        part_time: "Part Time",
+        internship: "Internship",
+        remote: "Remote"
+    };
+
+    return labels[type] || type;
+}
+
+/* ---------- CSRF TOKEN ---------- */
 
 async function getCSRFToken() {
     const response = await fetch(API.csrf, {
@@ -75,19 +91,19 @@ async function getCSRFToken() {
     });
 
     if (!response.ok) {
-        throw new Error("Unable to get the security token from Django.");
+        throw new Error("Unable to get the Django security token.");
     }
 
     const token = getCookie("csrftoken");
 
     if (!token) {
-        throw new Error(
-            "CSRF token was not found. Check Django CSRF settings."
-        );
+        throw new Error("CSRF token not found. Please refresh the page.");
     }
 
     return token;
 }
+
+/* ---------- API REQUEST HANDLER ---------- */
 
 async function apiRequest(url, options = {}) {
     const method = (options.method || "GET").toUpperCase();
@@ -117,7 +133,7 @@ async function apiRequest(url, options = {}) {
         data = await response.json();
     } catch {
         throw new Error(
-            "Django returned an invalid response. Check the API URL and server."
+            `The server returned an unexpected response (${response.status}).`
         );
     }
 
@@ -125,6 +141,7 @@ async function apiRequest(url, options = {}) {
         throw new Error(
             data.message ||
             data.error ||
+            data.detail ||
             `Request failed with status ${response.status}.`
         );
     }
@@ -132,13 +149,59 @@ async function apiRequest(url, options = {}) {
     return data;
 }
 
-// ============================================
-// PAGE NAVIGATION
-// ============================================
+/* ---------- THEME MANAGEMENT ---------- */
+
+function setupTheme() {
+    const themeToggle = getElement("themeToggle");
+
+    function applyTheme(theme) {
+        document.body.classList.toggle(
+            "dark-mode",
+            theme === "dark"
+        );
+
+        if (themeToggle) {
+            themeToggle.textContent =
+                theme === "dark"
+                    ? "☀️ Light Mode"
+                    : "🌙 Dark Mode";
+        }
+    }
+
+    let savedTheme = "light";
+
+    try {
+        savedTheme =
+            localStorage.getItem("careerConnectTheme") || "light";
+    } catch (error) {
+        console.warn("Unable to read saved theme:", error);
+    }
+
+    applyTheme(savedTheme);
+
+    if (!themeToggle) return;
+
+    themeToggle.addEventListener("click", () => {
+        const nextTheme =
+            document.body.classList.contains("dark-mode")
+                ? "light"
+                : "dark";
+
+        try {
+            localStorage.setItem("careerConnectTheme", nextTheme);
+        } catch (error) {
+            console.warn("Unable to save theme:", error);
+        }
+
+        applyTheme(nextTheme);
+    });
+}
+
+/* ---------- PAGE NAVIGATION ---------- */
 
 function showPage(pageId) {
-    // About is a section inside the Home page, not a separate page.
-    const actualPage = pageId === "about" ? "home" : pageId;
+    const actualPage =
+        pageId === "about" ? "home" : pageId;
 
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
@@ -181,7 +244,8 @@ function showPage(pageId) {
 }
 
 function handleNavigation() {
-    const pageId = window.location.hash.substring(1) || "home";
+    const pageId =
+        window.location.hash.substring(1) || "home";
 
     const validPages = [
         "home",
@@ -193,7 +257,9 @@ function handleNavigation() {
         "dashboard"
     ];
 
-    showPage(validPages.includes(pageId) ? pageId : "home");
+    showPage(
+        validPages.includes(pageId) ? pageId : "home"
+    );
 }
 
 function navigateTo(pageId) {
@@ -204,9 +270,7 @@ function navigateTo(pageId) {
     }
 }
 
-// ============================================
-// LOAD JOBS FROM DJANGO
-// ============================================
+/* ---------- LOAD JOBS ---------- */
 
 async function loadJobs() {
     const container = getElement("allJobs");
@@ -244,35 +308,25 @@ async function loadJobs() {
         const featured = getElement("featuredJobs");
 
         if (featured) {
-            featured.innerHTML = "<p>Unable to load featured jobs.</p>";
+            featured.innerHTML =
+                "<p>Unable to load featured jobs.</p>";
         }
     }
 }
 
 function getJobById(id) {
-    return jobs.find(job => String(job.id) === String(id));
+    return jobs.find(
+        job => String(job.id) === String(id)
+    );
 }
 
-function getJobType(job) {
-    const type = job.type || job.job_type || "";
-
-    const labels = {
-        full_time: "Full Time",
-        part_time: "Part Time",
-        internship: "Internship",
-        remote: "Remote"
-    };
-
-    return labels[type] || type;
-}
-
-// ============================================
-// JOB CARDS
-// ============================================
+/* ---------- JOB CARDS ---------- */
 
 function createJobCard(job) {
+    const jobId = Number(job.id);
+
     return `
-        <div class="job-card">
+        <article class="job-card">
             <div class="job-card-header">
                 <div>
                     <h3>${escapeHTML(job.title)}</h3>
@@ -289,25 +343,28 @@ function createJobCard(job) {
             <button
                 type="button"
                 class="btn btn-primary"
-                onclick="viewJob(${Number(job.id)})">
+                onclick="viewJob(${jobId})">
                 View Details
             </button>
-        </div>
+        </article>
     `;
 }
 
 function renderFeaturedJobs() {
     const container = getElement("featuredJobs");
+
     if (!container) return;
 
     const featured = jobs.slice(0, 3);
 
     if (featured.length === 0) {
-        container.innerHTML = "<p>No jobs available yet.</p>";
+        container.innerHTML =
+            "<p>No jobs available yet.</p>";
         return;
     }
 
-    container.innerHTML = featured.map(createJobCard).join("");
+    container.innerHTML =
+        featured.map(createJobCard).join("");
 }
 
 function renderJobs(filteredJobs = jobs) {
@@ -326,7 +383,6 @@ function renderJobs(filteredJobs = jobs) {
 
         if (noJobs) {
             noJobs.hidden = false;
-            noJobs.style.display = "block";
         }
 
         return;
@@ -334,15 +390,13 @@ function renderJobs(filteredJobs = jobs) {
 
     if (noJobs) {
         noJobs.hidden = true;
-        noJobs.style.display = "none";
     }
 
-    container.innerHTML = filteredJobs.map(createJobCard).join("");
+    container.innerHTML =
+        filteredJobs.map(createJobCard).join("");
 }
 
-// ============================================
-// SEARCH, FILTER AND SORT
-// ============================================
+/* ---------- SEARCH AND FILTER ---------- */
 
 function filterJobs() {
     const keyword =
@@ -351,16 +405,25 @@ function filterJobs() {
     const location =
         getElement("locationSearch")?.value.trim().toLowerCase() || "";
 
-    const type = getElement("jobType")?.value || "";
+    const type =
+        getElement("jobType")?.value || "";
 
     let filtered = jobs.filter(job => {
-        const title = String(job.title || "").toLowerCase();
-        const company = String(job.company || "").toLowerCase();
-        const jobLocation = String(job.location || "").toLowerCase();
-        const jobType = getJobType(job).toLowerCase();
+        const title =
+            String(job.title || "").toLowerCase();
+
+        const company =
+            String(job.company || "").toLowerCase();
+
+        const jobLocation =
+            String(job.location || "").toLowerCase();
+
+        const jobType =
+            getJobType(job).toLowerCase();
 
         const matchesKeyword =
-            title.includes(keyword) || company.includes(keyword);
+            title.includes(keyword) ||
+            company.includes(keyword);
 
         const matchesLocation =
             jobLocation.includes(location);
@@ -368,14 +431,22 @@ function filterJobs() {
         const matchesType =
             !type || jobType === type.toLowerCase();
 
-        return matchesKeyword && matchesLocation && matchesType;
+        return (
+            matchesKeyword &&
+            matchesLocation &&
+            matchesType
+        );
     });
 
-    const sort = getElement("sortJobs")?.value || "newest";
+    const sort =
+        getElement("sortJobs")?.value || "newest";
 
     filtered.sort((a, b) => {
-        const dateA = new Date(a.created_at || 0).getTime();
-        const dateB = new Date(b.created_at || 0).getTime();
+        const dateA =
+            new Date(a.created_at || 0).getTime();
+
+        const dateB =
+            new Date(b.created_at || 0).getTime();
 
         return sort === "oldest"
             ? dateA - dateB
@@ -386,17 +457,19 @@ function filterJobs() {
 }
 
 function clearFilters() {
-    if (getElement("jobSearch")) {
-        getElement("jobSearch").value = "";
-    }
+    const ids = [
+        "jobSearch",
+        "locationSearch",
+        "jobType"
+    ];
 
-    if (getElement("locationSearch")) {
-        getElement("locationSearch").value = "";
-    }
+    ids.forEach(id => {
+        const element = getElement(id);
 
-    if (getElement("jobType")) {
-        getElement("jobType").value = "";
-    }
+        if (element) {
+            element.value = "";
+        }
+    });
 
     if (getElement("sortJobs")) {
         getElement("sortJobs").value = "newest";
@@ -405,12 +478,11 @@ function clearFilters() {
     renderJobs();
 }
 
-// ============================================
-// JOB DETAILS
-// ============================================
+/* ---------- JOB DETAILS ---------- */
 
 function viewJob(jobId) {
     const job = getJobById(jobId);
+
     if (!job) return;
 
     selectedJobId = job.id;
@@ -421,6 +493,7 @@ function viewJob(jobId) {
 
 function renderJobDetails(job) {
     const container = getElement("jobDetailsContent");
+
     if (!container) return;
 
     let actionButton = "";
@@ -428,8 +501,8 @@ function renderJobDetails(job) {
     if (!currentUser) {
         actionButton = `
             <button
-                class="btn btn-primary"
                 type="button"
+                class="btn btn-primary"
                 onclick="navigateTo('login')">
                 Login to Apply
             </button>
@@ -437,17 +510,21 @@ function renderJobDetails(job) {
     } else if (currentUser.role === "job_seeker") {
         actionButton = `
             <button
-                class="btn btn-primary"
                 type="button"
+                class="btn btn-primary"
                 onclick="applyForJob(${Number(job.id)})">
                 Apply Now
             </button>
         `;
     }
 
+    const description =
+        escapeHTML(job.description).replace(/\n/g, "<br>");
+
     container.innerHTML = `
         <div class="job-detail-card">
             <h2>${escapeHTML(job.title)}</h2>
+
             <h3>${escapeHTML(job.company)}</h3>
 
             <p>
@@ -467,16 +544,14 @@ function renderJobDetails(job) {
 
             <h3>Job Description</h3>
 
-            <p>${escapeHTML(job.description).replace(/\n/g, "<br>")}</p>
+            <p>${description}</p>
 
             ${actionButton}
         </div>
     `;
 }
 
-// ============================================
-// APPLY FOR A JOB
-// ============================================
+/* ---------- APPLY FOR JOB ---------- */
 
 async function applyForJob(jobId) {
     if (!currentUser) {
@@ -499,7 +574,10 @@ async function applyForJob(jobId) {
             }
         );
 
-        alert(data.message || "Application submitted successfully.");
+        alert(
+            data.message ||
+            "Application submitted successfully!"
+        );
 
         await loadApplications();
 
@@ -508,33 +586,44 @@ async function applyForJob(jobId) {
     }
 }
 
-// ============================================
-// REGISTRATION
-// ============================================
+/* ---------- REGISTRATION ---------- */
 
 async function registerUser(event) {
     event.preventDefault();
 
-    const name = getElement("regName")?.value.trim();
-    const email = getElement("regEmail")?.value.trim();
-    const password = getElement("regPassword")?.value;
-    const role = getElement("regRole")?.value;
+    const name =
+        getElement("regName")?.value.trim();
+
+    const email =
+        getElement("regEmail")?.value.trim();
+
+    const password =
+        getElement("regPassword")?.value;
+
+    const role =
+        getElement("regRole")?.value;
 
     if (!name || !email || !password || !role) {
-        showMessage("registerMessage", "Please fill in all fields.");
+        showMessage(
+            "registerMessage",
+            "Please fill in all fields."
+        );
         return;
     }
 
     try {
-        const data = await apiRequest(API.register, {
-            method: "POST",
-            body: JSON.stringify({
-                name,
-                email,
-                password,
-                role
-            })
-        });
+        const data = await apiRequest(
+            API.register,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    name,
+                    email,
+                    password,
+                    role
+                })
+            }
+        );
 
         currentUser = data.user;
 
@@ -551,28 +640,37 @@ async function registerUser(event) {
         }, 500);
 
     } catch (error) {
-        showMessage("registerMessage", error.message);
+        showMessage(
+            "registerMessage",
+            error.message
+        );
     }
 }
 
-// ============================================
-// LOGIN
-// ============================================
+/* ---------- LOGIN ---------- */
 
 async function loginUser(event) {
     event.preventDefault();
 
-    const email = getElement("loginEmail")?.value.trim();
-    const password = getElement("loginPassword")?.value;
-    const role = getElement("loginRole")?.value;
+    const email =
+        getElement("loginEmail")?.value.trim();
+
+    const password =
+        getElement("loginPassword")?.value;
+
+    const role =
+        getElement("loginRole")?.value;
 
     if (!email || !password || !role) {
-        showMessage("loginMessage", "Please fill in all fields.");
+        showMessage(
+            "loginMessage",
+            "Please fill in all fields."
+        );
         return;
     }
 
     const submitButton = getElement("loginForm")
-        ?.querySelector('button[type="submit"], button:not([type])');
+        ?.querySelector('button[type="submit"]');
 
     if (submitButton) {
         submitButton.disabled = true;
@@ -580,14 +678,17 @@ async function loginUser(event) {
     }
 
     try {
-        const data = await apiRequest(API.login, {
-            method: "POST",
-            body: JSON.stringify({
-                email,
-                password,
-                role
-            })
-        });
+        const data = await apiRequest(
+            API.login,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    email,
+                    password,
+                    role
+                })
+            }
+        );
 
         currentUser = data.user;
 
@@ -604,7 +705,10 @@ async function loginUser(event) {
         }, 500);
 
     } catch (error) {
-        showMessage("loginMessage", error.message);
+        showMessage(
+            "loginMessage",
+            error.message
+        );
 
     } finally {
         if (submitButton) {
@@ -614,9 +718,7 @@ async function loginUser(event) {
     }
 }
 
-// ============================================
-// CHECK EXISTING LOGIN SESSION
-// ============================================
+/* ---------- CHECK LOGIN SESSION ---------- */
 
 async function checkUserSession() {
     try {
@@ -630,17 +732,17 @@ async function checkUserSession() {
 
     } catch (error) {
         console.error("Session check failed:", error);
+
         currentUser = null;
         updateNavigation();
     }
 }
 
-// ============================================
-// NAVIGATION BASED ON LOGIN STATUS
-// ============================================
+/* ---------- UPDATE NAVIGATION ---------- */
 
 function updateNavigation() {
     const navButtons = getElement("navButtons");
+
     if (!navButtons) return;
 
     if (currentUser) {
@@ -651,8 +753,13 @@ function updateNavigation() {
         `;
     } else {
         navButtons.innerHTML = `
-            <a href="#login" class="btn btn-outline">Login</a>
-            <a href="#register" class="btn btn-primary">Register</a>
+            <a href="#login" class="btn btn-outline">
+                Login
+            </a>
+
+            <a href="#register" class="btn btn-primary">
+                Register
+            </a>
         `;
     }
 
@@ -664,9 +771,7 @@ function updateNavigation() {
     }
 }
 
-// ============================================
-// DASHBOARD
-// ============================================
+/* ---------- DASHBOARD ---------- */
 
 async function loadDashboard() {
     if (!currentUser) {
@@ -711,9 +816,7 @@ async function loadDashboard() {
     }
 }
 
-// ============================================
-// JOB SEEKER APPLICATIONS
-// ============================================
+/* ---------- JOB SEEKER APPLICATIONS ---------- */
 
 async function loadApplications() {
     const container = getElement("applicationList");
@@ -743,32 +846,39 @@ async function loadApplications() {
         container.innerHTML = applications.map(application => `
             <div class="application-card">
                 <h3>${escapeHTML(application.title)}</h3>
+
                 <p>${escapeHTML(application.company)}</p>
+
                 <p>
                     Status:
                     <strong>${escapeHTML(application.status)}</strong>
                 </p>
-                <p>Applied: ${escapeHTML(application.applied_at)}</p>
+
+                <p>
+                    Applied:
+                    ${escapeHTML(application.applied_at)}
+                </p>
             </div>
         `).join("");
 
     } catch (error) {
         console.error("Applications loading error:", error);
+
         container.innerHTML =
             `<p>${escapeHTML(error.message)}</p>`;
     }
 }
 
-// ============================================
-// RECRUITER JOB MANAGEMENT
-// ============================================
+/* ---------- RECRUITER JOB MANAGEMENT ---------- */
 
 async function loadRecruiterJobs() {
     const container = getElement("recruiterJobs");
+
     if (!container) return;
 
     try {
         const data = await apiRequest(API.myJobs);
+
         const recruiterJobs = data.jobs || [];
 
         if (recruiterJobs.length === 0) {
@@ -780,9 +890,15 @@ async function loadRecruiterJobs() {
         container.innerHTML = recruiterJobs.map(job => `
             <div class="job-card">
                 <h3>${escapeHTML(job.title)}</h3>
+
                 <p>${escapeHTML(job.company)}</p>
+
                 <p>${escapeHTML(job.location)}</p>
-                <p>Status: ${job.is_active ? "Active" : "Inactive"}</p>
+
+                <p>
+                    Status:
+                    ${job.is_active ? "Active" : "Inactive"}
+                </p>
 
                 ${job.is_active ? `
                     <button
@@ -804,21 +920,31 @@ async function loadRecruiterJobs() {
 
     } catch (error) {
         console.error("Recruiter jobs error:", error);
+
         container.innerHTML =
             `<p>${escapeHTML(error.message)}</p>`;
     }
 }
 
+/* ---------- DEACTIVATE JOB ---------- */
+
 async function deactivateJob(jobId) {
-    if (!confirm("Are you sure you want to deactivate this job?")) {
-        return;
-    }
+    const confirmed = confirm(
+        "Are you sure you want to deactivate this job?"
+    );
+
+    if (!confirmed) return;
 
     try {
-        await apiRequest(`/api/jobs/${jobId}/deactivate/`, {
-            method: "POST",
-            body: JSON.stringify({})
-        });
+        const data = await apiRequest(
+            `/api/jobs/${jobId}/deactivate/`,
+            {
+                method: "POST",
+                body: JSON.stringify({})
+            }
+        );
+
+        alert(data.message || "Job deactivated successfully.");
 
         await loadRecruiterJobs();
         await loadJobs();
@@ -827,13 +953,20 @@ async function deactivateJob(jobId) {
         alert(error.message);
     }
 }
+
+/* ---------- REACTIVATE JOB ---------- */
 
 async function reactivateJob(jobId) {
     try {
-        await apiRequest(`/api/jobs/${jobId}/reactivate/`, {
-            method: "POST",
-            body: JSON.stringify({})
-        });
+        const data = await apiRequest(
+            `/api/jobs/${jobId}/reactivate/`,
+            {
+                method: "POST",
+                body: JSON.stringify({})
+            }
+        );
+
+        alert(data.message || "Job reactivated successfully.");
 
         await loadRecruiterJobs();
         await loadJobs();
@@ -843,9 +976,7 @@ async function reactivateJob(jobId) {
     }
 }
 
-// ============================================
-// POST A NEW JOB
-// ============================================
+/* ---------- POST A NEW JOB ---------- */
 
 async function postJob(event) {
     event.preventDefault();
@@ -860,15 +991,21 @@ async function postJob(event) {
     };
 
     if (Object.values(job).some(value => !value)) {
-        showMessage("postMessage", "Please fill in all job fields.");
+        showMessage(
+            "postMessage",
+            "Please fill in all job fields."
+        );
         return;
     }
 
     try {
-        const data = await apiRequest(API.createJob, {
-            method: "POST",
-            body: JSON.stringify(job)
-        });
+        const data = await apiRequest(
+            API.createJob,
+            {
+                method: "POST",
+                body: JSON.stringify(job)
+            }
+        );
 
         showMessage(
             "postMessage",
@@ -882,42 +1019,50 @@ async function postJob(event) {
         await loadJobs();
 
     } catch (error) {
-        showMessage("postMessage", error.message);
+        showMessage(
+            "postMessage",
+            error.message
+        );
     }
 }
 
-// ============================================
-// LOGOUT
-// ============================================
+/* ---------- LOGOUT ---------- */
 
 async function logoutUser() {
     try {
-        await apiRequest(API.logout, {
-            method: "POST",
-            body: JSON.stringify({})
-        });
+        await apiRequest(
+            API.logout,
+            {
+                method: "POST",
+                body: JSON.stringify({})
+            }
+        );
 
         currentUser = null;
         applications = [];
         selectedJobId = null;
 
         updateNavigation();
+
         navigateTo("home");
+
+        alert("You have logged out successfully.");
 
     } catch (error) {
         alert(error.message);
     }
 }
 
-// ============================================
-// HERO SEARCH
-// ============================================
+/* ---------- HERO SEARCH ---------- */
 
 function handleHeroSearch(event) {
     event.preventDefault();
 
-    const keyword = getElement("heroKeyword")?.value || "";
-    const location = getElement("heroLocation")?.value || "";
+    const keyword =
+        getElement("heroKeyword")?.value || "";
+
+    const location =
+        getElement("heroLocation")?.value || "";
 
     navigateTo("jobs");
 
@@ -932,9 +1077,7 @@ function handleHeroSearch(event) {
     filterJobs();
 }
 
-// ============================================
-// MOBILE NAVIGATION
-// ============================================
+/* ---------- MOBILE NAVIGATION ---------- */
 
 function setupMobileNavigation() {
     const toggle = getElement("menuToggle");
@@ -942,20 +1085,31 @@ function setupMobileNavigation() {
 
     if (!toggle || !navLinks) return;
 
+    toggle.setAttribute("aria-expanded", "false");
+
     toggle.addEventListener("click", () => {
-        navLinks.classList.toggle("active");
+        const isOpen =
+            navLinks.classList.toggle("active");
+
+        toggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
     });
 
     navLinks.querySelectorAll("a").forEach(link => {
         link.addEventListener("click", () => {
             navLinks.classList.remove("active");
+
+            toggle.setAttribute(
+                "aria-expanded",
+                "false"
+            );
         });
     });
 }
 
-// ============================================
-// EVENT LISTENERS
-// ============================================
+/* ---------- EVENT LISTENERS ---------- */
 
 function setupEventListeners() {
     getElement("loginForm")
@@ -992,68 +1146,39 @@ function setupEventListeners() {
         ?.addEventListener("click", logoutUser);
 
     getElement("backToJobs")
-        ?.addEventListener("click", () => navigateTo("jobs"));
+        ?.addEventListener("click", () => {
+            navigateTo("jobs");
+        });
 
-    // Handle browser back/forward and navbar hash links.
-    window.addEventListener("hashchange", handleNavigation);
+    window.addEventListener(
+        "hashchange",
+        handleNavigation
+    );
 }
 
-// ===================================
-// CAREER CONNECT - LIGHT/DARK MODE
-// ===================================
-
-const themeToggle = document.getElementById("themeToggle");
-
-function updateThemeButton() {
-    if (!themeToggle) return;
-
-    const isDark = document.body.classList.contains("dark-mode");
-
-    themeToggle.textContent = isDark
-        ? "☀️ Light Mode"
-        : "🌙 Dark Mode";
-}
-
-if (themeToggle) {
-    const savedTheme = localStorage.getItem("careerConnectTheme");
-
-    if (savedTheme === "dark") {
-        document.body.classList.add("dark-mode");
-    }
-
-    updateThemeButton();
-
-    themeToggle.addEventListener("click", function () {
-        document.body.classList.toggle("dark-mode");
-
-        const currentTheme =
-            document.body.classList.contains("dark-mode")
-                ? "dark"
-                : "light";
-
-        localStorage.setItem("careerConnectTheme", currentTheme);
-
-        updateThemeButton();
-    });
-}
-
-// ============================================
-// INITIALIZE APPLICATION
-// ============================================
+/* ---------- INITIALIZE APPLICATION ---------- */
 
 async function initializeApp() {
+    setupTheme();
     setupEventListeners();
     setupMobileNavigation();
 
     try {
         await getCSRFToken();
-        await checkUserSession();
-        await loadJobs();
     } catch (error) {
-        console.error("Application initialization error:", error);
+        console.error("CSRF initialization failed:", error);
     }
 
+    await checkUserSession();
+
+    await loadJobs();
+
     handleNavigation();
+
+    console.log("Career Connect initialized successfully.");
 }
 
-document.addEventListener("DOMContentLoaded", initializeApp);
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeApp
+);
