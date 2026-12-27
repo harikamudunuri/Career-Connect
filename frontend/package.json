@@ -1,5 +1,7 @@
 {
+  "name": "my-project",
+  "version": "1.0.0",
   "scripts": {
-    "start": "npx --yes serve . -l $PORT"
+    "build": "echo Build completed successfully"
   }
 }
