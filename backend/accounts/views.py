@@ -19,14 +19,7 @@ def register(request):
 
     return render(request, 'accounts/register.html', {'form': form})
 
-
 def home(request):
-    if request.user.is_authenticated:
-        if request.user.role == 'job_seeker':
-            return redirect('job_seeker_dashboard')
-
-        return redirect('recruiter_dashboard')
-
     return render(request, 'index.html')
 
 

@@ -1,9 +1,13 @@
 
+"use strict";
+
+/* =====================================================
+   CAREER CONNECT - COMPLETE DJANGO FRONTEND JAVASCRIPT
+===================================================== */
+
 console.log("Career Connect JavaScript loaded");
 
-// ============================================
-// CAREER CONNECT - DJANGO FRONTEND
-// ============================================
+/* ---------- API ENDPOINTS ---------- */
 
 const API = {
     jobs: "/jobs/api/",
@@ -17,25 +21,17 @@ const API = {
     createJob: "/api/jobs/create/"
 };
 
+/* ---------- APPLICATION STATE ---------- */
+
 let jobs = [];
 let currentUser = null;
 let applications = [];
 let selectedJobId = null;
 
-// ============================================
-// HELPER FUNCTIONS
-// ============================================
+/* ---------- BASIC HELPERS ---------- */
 
 function getElement(id) {
     return document.getElementById(id);
-}
-
-function getFirstElement(...ids) {
-    for (const id of ids) {
-        const element = getElement(id);
-        if (element) return element;
-    }
-    return null;
 }
 
 function escapeHTML(value) {
@@ -49,34 +45,13 @@ function escapeHTML(value) {
 }
 
 function showMessage(elementId, message, success = false) {
-    let element = getElement(elementId);
+    const element = getElement(elementId);
 
-    if (!element) {
-        const form = elementId === "loginMessage"
-            ? getElement("loginForm")
-            : elementId === "registerMessage"
-                ? getElement("registerForm")
-                : getElement("postJobForm");
-
-        if (form) {
-            element = document.createElement("p");
-            element.id = elementId;
-            form.appendChild(element);
-        }
-    }
-
-    if (!element) {
-        alert(message);
-        return;
-    }
+    if (!element) return;
 
     element.textContent = message;
-    element.style.color = success ? "green" : "red";
+    element.style.color = success ? "#16a34a" : "#dc2626";
 }
-
-// ============================================
-// CSRF AND COOKIE FUNCTIONS
-// ============================================
 
 function getCookie(name) {
     const cookies = document.cookie.split(";");
@@ -94,31 +69,41 @@ function getCookie(name) {
     return null;
 }
 
+function getJobType(job) {
+    const type = job.job_type || job.type || "";
+
+    const labels = {
+        full_time: "Full Time",
+        part_time: "Part Time",
+        internship: "Internship",
+        remote: "Remote"
+    };
+
+    return labels[type] || type;
+}
+
+/* ---------- CSRF TOKEN ---------- */
+
 async function getCSRFToken() {
     const response = await fetch(API.csrf, {
         method: "GET",
-        credentials: "same-origin",
-        cache: "no-store"
+        credentials: "same-origin"
     });
 
     if (!response.ok) {
-        throw new Error(
-            "Django CSRF request failed. Status: " + response.status
-        );
+        throw new Error("Unable to get the Django security token.");
     }
 
     const token = getCookie("csrftoken");
 
     if (!token) {
-        throw new Error("CSRF cookie not found.");
+        throw new Error("CSRF token not found. Please refresh the page.");
     }
 
     return token;
 }
 
-// ============================================
-// COMMON DJANGO API REQUEST
-// ============================================
+/* ---------- API REQUEST HANDLER ---------- */
 
 async function apiRequest(url, options = {}) {
     const method = (options.method || "GET").toUpperCase();
@@ -148,27 +133,75 @@ async function apiRequest(url, options = {}) {
         data = await response.json();
     } catch {
         throw new Error(
-            "Django returned an invalid response. Check the API URL."
+            `The server returned an unexpected response (${response.status}).`
         );
     }
 
-    if (!response.ok || data.success === false) {
+    if (!response.ok) {
         throw new Error(
             data.message ||
             data.error ||
-            "Request failed. Status: " + response.status
+            data.detail ||
+            `Request failed with status ${response.status}.`
         );
     }
 
     return data;
 }
 
-// ============================================
-// PAGE NAVIGATION
-// ============================================
+/* ---------- THEME MANAGEMENT ---------- */
+
+function setupTheme() {
+    const themeToggle = getElement("themeToggle");
+
+    function applyTheme(theme) {
+        document.body.classList.toggle(
+            "dark-mode",
+            theme === "dark"
+        );
+
+        if (themeToggle) {
+            themeToggle.textContent =
+                theme === "dark"
+                    ? "☀️ Light Mode"
+                    : "🌙 Dark Mode";
+        }
+    }
+
+    let savedTheme = "light";
+
+    try {
+        savedTheme =
+            localStorage.getItem("careerConnectTheme") || "light";
+    } catch (error) {
+        console.warn("Unable to read saved theme:", error);
+    }
+
+    applyTheme(savedTheme);
+
+    if (!themeToggle) return;
+
+    themeToggle.addEventListener("click", () => {
+        const nextTheme =
+            document.body.classList.contains("dark-mode")
+                ? "light"
+                : "dark";
+
+        try {
+            localStorage.setItem("careerConnectTheme", nextTheme);
+        } catch (error) {
+            console.warn("Unable to save theme:", error);
+        }
+
+        applyTheme(nextTheme);
+    });
+}
+
+/* ---------- PAGE NAVIGATION ---------- */
 
 function showPage(pageId) {
-    const actualPage = pageId === "about" ? "home" : pageId;
+    const actualPage =
+        pageId === "about" ? "home" : pageId;
 
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
@@ -203,14 +236,16 @@ function showPage(pageId) {
     if (pageId === "about") {
         setTimeout(() => {
             getElement("about")?.scrollIntoView({
-                behavior: "smooth"
+                behavior: "smooth",
+                block: "start"
             });
         }, 100);
     }
 }
 
 function handleNavigation() {
-    const pageId = window.location.hash.substring(1) || "home";
+    const pageId =
+        window.location.hash.substring(1) || "home";
 
     const validPages = [
         "home",
@@ -222,7 +257,9 @@ function handleNavigation() {
         "dashboard"
     ];
 
-    showPage(validPages.includes(pageId) ? pageId : "home");
+    showPage(
+        validPages.includes(pageId) ? pageId : "home"
+    );
 }
 
 function navigateTo(pageId) {
@@ -233,9 +270,7 @@ function navigateTo(pageId) {
     }
 }
 
-// ============================================
-// LOAD JOBS
-// ============================================
+/* ---------- LOAD JOBS ---------- */
 
 async function loadJobs() {
     const container = getElement("allJobs");
@@ -280,29 +315,18 @@ async function loadJobs() {
 }
 
 function getJobById(id) {
-    return jobs.find(job => String(job.id) === String(id));
+    return jobs.find(
+        job => String(job.id) === String(id)
+    );
 }
 
-function getJobType(job) {
-    const type = job.job_type || job.type || "";
-
-    const labels = {
-        full_time: "Full Time",
-        part_time: "Part Time",
-        internship: "Internship",
-        remote: "Remote"
-    };
-
-    return labels[type] || type;
-}
-
-// ============================================
-// JOB CARDS
-// ============================================
+/* ---------- JOB CARDS ---------- */
 
 function createJobCard(job) {
+    const jobId = Number(job.id);
+
     return `
-        <div class="job-card">
+        <article class="job-card">
             <div class="job-card-header">
                 <div>
                     <h3>${escapeHTML(job.title)}</h3>
@@ -316,12 +340,13 @@ function createJobCard(job) {
                 <span>${escapeHTML(job.salary)}</span>
             </div>
 
-            <button type="button"
+            <button
+                type="button"
                 class="btn btn-primary"
-                onclick="viewJob(${Number(job.id)})">
+                onclick="viewJob(${jobId})">
                 View Details
             </button>
-        </div>
+        </article>
     `;
 }
 
@@ -332,9 +357,14 @@ function renderFeaturedJobs() {
 
     const featured = jobs.slice(0, 3);
 
-    container.innerHTML = featured.length
-        ? featured.map(createJobCard).join("")
-        : "<p>No jobs available yet.</p>";
+    if (featured.length === 0) {
+        container.innerHTML =
+            "<p>No jobs available yet.</p>";
+        return;
+    }
+
+    container.innerHTML =
+        featured.map(createJobCard).join("");
 }
 
 function renderJobs(filteredJobs = jobs) {
@@ -345,29 +375,28 @@ function renderJobs(filteredJobs = jobs) {
     if (!container) return;
 
     if (count) {
-        count.textContent = `${filteredJobs.length} jobs found`;
+        count.textContent = filteredJobs.length;
     }
 
-    if (!filteredJobs.length) {
+    if (filteredJobs.length === 0) {
         container.innerHTML = "";
 
         if (noJobs) {
-            noJobs.style.display = "block";
+            noJobs.hidden = false;
         }
 
         return;
     }
 
     if (noJobs) {
-        noJobs.style.display = "none";
+        noJobs.hidden = true;
     }
 
-    container.innerHTML = filteredJobs.map(createJobCard).join("");
+    container.innerHTML =
+        filteredJobs.map(createJobCard).join("");
 }
 
-// ============================================
-// SEARCH, FILTER AND SORT
-// ============================================
+/* ---------- SEARCH AND FILTER ---------- */
 
 function filterJobs() {
     const keyword =
@@ -376,29 +405,48 @@ function filterJobs() {
     const location =
         getElement("locationSearch")?.value.trim().toLowerCase() || "";
 
-    const type = getElement("jobType")?.value || "";
+    const type =
+        getElement("jobType")?.value || "";
 
     let filtered = jobs.filter(job => {
-        const title = String(job.title || "").toLowerCase();
-        const company = String(job.company || "").toLowerCase();
-        const jobLocation = String(job.location || "").toLowerCase();
+        const title =
+            String(job.title || "").toLowerCase();
+
+        const company =
+            String(job.company || "").toLowerCase();
+
+        const jobLocation =
+            String(job.location || "").toLowerCase();
+
+        const jobType =
+            getJobType(job).toLowerCase();
 
         const matchesKeyword =
-            title.includes(keyword) || company.includes(keyword);
+            title.includes(keyword) ||
+            company.includes(keyword);
 
-        const matchesLocation = jobLocation.includes(location);
+        const matchesLocation =
+            jobLocation.includes(location);
 
         const matchesType =
-            !type || (job.job_type || job.type) === type;
+            !type || jobType === type.toLowerCase();
 
-        return matchesKeyword && matchesLocation && matchesType;
+        return (
+            matchesKeyword &&
+            matchesLocation &&
+            matchesType
+        );
     });
 
-    const sort = getElement("sortJobs")?.value || "newest";
+    const sort =
+        getElement("sortJobs")?.value || "newest";
 
     filtered.sort((a, b) => {
-        const dateA = new Date(a.created_at || 0).getTime();
-        const dateB = new Date(b.created_at || 0).getTime();
+        const dateA =
+            new Date(a.created_at || 0).getTime();
+
+        const dateB =
+            new Date(b.created_at || 0).getTime();
 
         return sort === "oldest"
             ? dateA - dateB
@@ -409,15 +457,19 @@ function filterJobs() {
 }
 
 function clearFilters() {
-    ["jobSearch", "locationSearch"].forEach(id => {
-        if (getElement(id)) {
-            getElement(id).value = "";
+    const ids = [
+        "jobSearch",
+        "locationSearch",
+        "jobType"
+    ];
+
+    ids.forEach(id => {
+        const element = getElement(id);
+
+        if (element) {
+            element.value = "";
         }
     });
-
-    if (getElement("jobType")) {
-        getElement("jobType").value = "";
-    }
 
     if (getElement("sortJobs")) {
         getElement("sortJobs").value = "newest";
@@ -426,9 +478,7 @@ function clearFilters() {
     renderJobs();
 }
 
-// ============================================
-// JOB DETAILS
-// ============================================
+/* ---------- JOB DETAILS ---------- */
 
 function viewJob(jobId) {
     const job = getJobById(jobId);
@@ -436,6 +486,7 @@ function viewJob(jobId) {
     if (!job) return;
 
     selectedJobId = job.id;
+
     renderJobDetails(job);
     navigateTo("jobDetails");
 }
@@ -449,36 +500,58 @@ function renderJobDetails(job) {
 
     if (!currentUser) {
         actionButton = `
-            <button class="btn btn-primary"
+            <button
                 type="button"
+                class="btn btn-primary"
                 onclick="navigateTo('login')">
                 Login to Apply
-            </button>`;
+            </button>
+        `;
     } else if (currentUser.role === "job_seeker") {
         actionButton = `
-            <button class="btn btn-primary"
+            <button
                 type="button"
+                class="btn btn-primary"
                 onclick="applyForJob(${Number(job.id)})">
                 Apply Now
-            </button>`;
+            </button>
+        `;
     }
+
+    const description =
+        escapeHTML(job.description).replace(/\n/g, "<br>");
 
     container.innerHTML = `
         <div class="job-detail-card">
             <h2>${escapeHTML(job.title)}</h2>
+
             <h3>${escapeHTML(job.company)}</h3>
-            <p><strong>Location:</strong> ${escapeHTML(job.location)}</p>
-            <p><strong>Job Type:</strong> ${escapeHTML(getJobType(job))}</p>
-            <p><strong>Salary:</strong> ${escapeHTML(job.salary)}</p>
+
+            <p>
+                <strong>Location:</strong>
+                ${escapeHTML(job.location)}
+            </p>
+
+            <p>
+                <strong>Job Type:</strong>
+                ${escapeHTML(getJobType(job))}
+            </p>
+
+            <p>
+                <strong>Salary:</strong>
+                ${escapeHTML(job.salary)}
+            </p>
+
             <h3>Job Description</h3>
-            <p>${escapeHTML(job.description).replace(/\n/g, "<br>")}</p>
+
+            <p>${description}</p>
+
             ${actionButton}
-        </div>`;
+        </div>
+    `;
 }
 
-// ============================================
-// APPLY FOR JOB
-// ============================================
+/* ---------- APPLY FOR JOB ---------- */
 
 async function applyForJob(jobId) {
     if (!currentUser) {
@@ -488,7 +561,7 @@ async function applyForJob(jobId) {
     }
 
     if (currentUser.role !== "job_seeker") {
-        alert("Only job seekers can apply.");
+        alert("Only job seekers can apply for jobs.");
         return;
     }
 
@@ -501,7 +574,10 @@ async function applyForJob(jobId) {
             }
         );
 
-        alert(data.message || "Application submitted successfully.");
+        alert(
+            data.message ||
+            "Application submitted successfully!"
+        );
 
         await loadApplications();
 
@@ -510,35 +586,44 @@ async function applyForJob(jobId) {
     }
 }
 
-// ============================================
-// REGISTRATION
-// ============================================
+/* ---------- REGISTRATION ---------- */
 
 async function registerUser(event) {
     event.preventDefault();
 
     const name =
-        getFirstElement("registerName", "regName")?.value.trim();
+        getElement("regName")?.value.trim();
 
     const email =
-        getFirstElement("registerEmail", "regEmail")?.value.trim();
+        getElement("regEmail")?.value.trim();
 
     const password =
-        getFirstElement("registerPassword", "regPassword")?.value;
+        getElement("regPassword")?.value;
 
     const role =
-        getFirstElement("registerRole", "regRole")?.value;
+        getElement("regRole")?.value;
 
     if (!name || !email || !password || !role) {
-        showMessage("registerMessage", "Please fill in all fields.");
+        showMessage(
+            "registerMessage",
+            "Please fill in all fields."
+        );
         return;
     }
 
     try {
-        const data = await apiRequest(API.register, {
-            method: "POST",
-            body: JSON.stringify({ name, email, password, role })
-        });
+        const data = await apiRequest(
+            API.register,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    name,
+                    email,
+                    password,
+                    role
+                })
+            }
+        );
 
         currentUser = data.user;
 
@@ -550,46 +635,60 @@ async function registerUser(event) {
 
         updateNavigation();
 
-        setTimeout(() => navigateTo("dashboard"), 500);
+        setTimeout(() => {
+            navigateTo("dashboard");
+        }, 500);
 
     } catch (error) {
-        showMessage("registerMessage", error.message);
+        showMessage(
+            "registerMessage",
+            error.message
+        );
     }
 }
 
-// ============================================
-// LOGIN
-// ============================================
+/* ---------- LOGIN ---------- */
 
 async function loginUser(event) {
     event.preventDefault();
 
-    const email = getElement("loginEmail")?.value.trim();
-    const password = getElement("loginPassword")?.value;
-    const role = getElement("loginRole")?.value;
+    const email =
+        getElement("loginEmail")?.value.trim();
+
+    const password =
+        getElement("loginPassword")?.value;
+
+    const role =
+        getElement("loginRole")?.value;
 
     if (!email || !password || !role) {
         showMessage(
             "loginMessage",
-            "Please enter email, password and role."
+            "Please fill in all fields."
         );
-
         return;
     }
 
-    const button = getElement("loginForm")
+    const submitButton = getElement("loginForm")
         ?.querySelector('button[type="submit"]');
 
-    if (button) {
-        button.disabled = true;
-        button.textContent = "Logging in...";
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Logging in...";
     }
 
     try {
-        const data = await apiRequest(API.login, {
-            method: "POST",
-            body: JSON.stringify({ email, password, role })
-        });
+        const data = await apiRequest(
+            API.login,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    email,
+                    password,
+                    role
+                })
+            }
+        );
 
         currentUser = data.user;
 
@@ -601,28 +700,33 @@ async function loginUser(event) {
 
         updateNavigation();
 
-        setTimeout(() => navigateTo("dashboard"), 500);
+        setTimeout(() => {
+            navigateTo("dashboard");
+        }, 500);
 
     } catch (error) {
-        showMessage("loginMessage", error.message);
+        showMessage(
+            "loginMessage",
+            error.message
+        );
 
     } finally {
-        if (button) {
-            button.disabled = false;
-            button.textContent = "Login";
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = "Login";
         }
     }
 }
 
-// ============================================
-// CHECK USER SESSION
-// ============================================
+/* ---------- CHECK LOGIN SESSION ---------- */
 
 async function checkUserSession() {
     try {
         const data = await apiRequest(API.me);
 
-        currentUser = data.authenticated ? data.user : null;
+        currentUser = data.authenticated
+            ? data.user
+            : null;
 
         updateNavigation();
 
@@ -634,9 +738,7 @@ async function checkUserSession() {
     }
 }
 
-// ============================================
-// UPDATE NAVIGATION
-// ============================================
+/* ---------- UPDATE NAVIGATION ---------- */
 
 function updateNavigation() {
     const navButtons = getElement("navButtons");
@@ -647,24 +749,29 @@ function updateNavigation() {
         navButtons.innerHTML = `
             <a href="#dashboard" class="btn btn-primary">
                 Dashboard
-            </a>`;
+            </a>
+        `;
     } else {
         navButtons.innerHTML = `
-            <a href="#login" class="btn btn-outline">Login</a>
-            <a href="#register" class="btn btn-primary">Register</a>`;
+            <a href="#login" class="btn btn-outline">
+                Login
+            </a>
+
+            <a href="#register" class="btn btn-primary">
+                Register
+            </a>
+        `;
     }
 
     const welcome = getElement("welcomeMessage");
 
     if (welcome && currentUser) {
         welcome.textContent =
-            `Welcome, ${currentUser.name || currentUser.username || "User"}!`;
+            `Welcome, ${currentUser.name || currentUser.username}!`;
     }
 }
 
-// ============================================
-// DASHBOARD
-// ============================================
+/* ---------- DASHBOARD ---------- */
 
 async function loadDashboard() {
     if (!currentUser) {
@@ -672,12 +779,12 @@ async function loadDashboard() {
         return;
     }
 
-    const seeker = getElement("seekerDashboard");
-    const recruiter = getElement("recruiterDashboard");
-    const roleText = getElement("dashboardRole");
+    const dashboardRole = getElement("dashboardRole");
+    const seekerDashboard = getElement("seekerDashboard");
+    const recruiterDashboard = getElement("recruiterDashboard");
 
-    if (roleText) {
-        roleText.textContent =
+    if (dashboardRole) {
+        dashboardRole.textContent =
             currentUser.role === "job_seeker"
                 ? "Job Seeker"
                 : "Recruiter";
@@ -686,22 +793,30 @@ async function loadDashboard() {
     updateNavigation();
 
     if (currentUser.role === "job_seeker") {
-        if (seeker) seeker.style.display = "block";
-        if (recruiter) recruiter.style.display = "none";
+        if (seekerDashboard) {
+            seekerDashboard.style.display = "block";
+        }
+
+        if (recruiterDashboard) {
+            recruiterDashboard.style.display = "none";
+        }
 
         await loadApplications();
 
     } else {
-        if (seeker) seeker.style.display = "none";
-        if (recruiter) recruiter.style.display = "block";
+        if (seekerDashboard) {
+            seekerDashboard.style.display = "none";
+        }
+
+        if (recruiterDashboard) {
+            recruiterDashboard.style.display = "block";
+        }
 
         await loadRecruiterJobs();
     }
 }
 
-// ============================================
-// JOB SEEKER APPLICATIONS
-// ============================================
+/* ---------- JOB SEEKER APPLICATIONS ---------- */
 
 async function loadApplications() {
     const container = getElement("applicationList");
@@ -714,7 +829,7 @@ async function loadApplications() {
 
         applications = data.applications || [];
 
-        if (!applications.length) {
+        if (applications.length === 0) {
             container.innerHTML = "";
 
             if (noApplications) {
@@ -731,23 +846,30 @@ async function loadApplications() {
         container.innerHTML = applications.map(application => `
             <div class="application-card">
                 <h3>${escapeHTML(application.title)}</h3>
+
                 <p>${escapeHTML(application.company)}</p>
-                <p>Status: <strong>${escapeHTML(application.status)}</strong></p>
-                <p>Applied: ${escapeHTML(application.applied_at)}</p>
+
+                <p>
+                    Status:
+                    <strong>${escapeHTML(application.status)}</strong>
+                </p>
+
+                <p>
+                    Applied:
+                    ${escapeHTML(application.applied_at)}
+                </p>
             </div>
         `).join("");
 
     } catch (error) {
-        console.error("Applications error:", error);
+        console.error("Applications loading error:", error);
 
         container.innerHTML =
             `<p>${escapeHTML(error.message)}</p>`;
     }
 }
 
-// ============================================
-// RECRUITER JOBS
-// ============================================
+/* ---------- RECRUITER JOB MANAGEMENT ---------- */
 
 async function loadRecruiterJobs() {
     const container = getElement("recruiterJobs");
@@ -759,30 +881,40 @@ async function loadRecruiterJobs() {
 
         const recruiterJobs = data.jobs || [];
 
-        if (!recruiterJobs.length) {
+        if (recruiterJobs.length === 0) {
             container.innerHTML =
                 "<p>You have not posted any jobs yet.</p>";
-
             return;
         }
 
         container.innerHTML = recruiterJobs.map(job => `
             <div class="job-card">
                 <h3>${escapeHTML(job.title)}</h3>
-                <p>${escapeHTML(job.company)}</p>
-                <p>${escapeHTML(job.location)}</p>
-                <p>Status: ${job.is_active ? "Active" : "Inactive"}</p>
 
-                ${job.is_active
-                    ? `<button type="button" class="btn btn-outline"
+                <p>${escapeHTML(job.company)}</p>
+
+                <p>${escapeHTML(job.location)}</p>
+
+                <p>
+                    Status:
+                    ${job.is_active ? "Active" : "Inactive"}
+                </p>
+
+                ${job.is_active ? `
+                    <button
+                        type="button"
+                        class="btn btn-outline"
                         onclick="deactivateJob(${Number(job.id)})">
                         Deactivate
-                    </button>`
-                    : `<button type="button" class="btn btn-primary"
+                    </button>
+                ` : `
+                    <button
+                        type="button"
+                        class="btn btn-primary"
                         onclick="reactivateJob(${Number(job.id)})">
                         Reactivate
-                    </button>`
-                }
+                    </button>
+                `}
             </div>
         `).join("");
 
@@ -794,16 +926,25 @@ async function loadRecruiterJobs() {
     }
 }
 
+/* ---------- DEACTIVATE JOB ---------- */
+
 async function deactivateJob(jobId) {
-    if (!confirm("Are you sure you want to deactivate this job?")) {
-        return;
-    }
+    const confirmed = confirm(
+        "Are you sure you want to deactivate this job?"
+    );
+
+    if (!confirmed) return;
 
     try {
-        await apiRequest(`/api/jobs/${jobId}/deactivate/`, {
-            method: "POST",
-            body: JSON.stringify({})
-        });
+        const data = await apiRequest(
+            `/api/jobs/${jobId}/deactivate/`,
+            {
+                method: "POST",
+                body: JSON.stringify({})
+            }
+        );
+
+        alert(data.message || "Job deactivated successfully.");
 
         await loadRecruiterJobs();
         await loadJobs();
@@ -812,13 +953,20 @@ async function deactivateJob(jobId) {
         alert(error.message);
     }
 }
+
+/* ---------- REACTIVATE JOB ---------- */
 
 async function reactivateJob(jobId) {
     try {
-        await apiRequest(`/api/jobs/${jobId}/reactivate/`, {
-            method: "POST",
-            body: JSON.stringify({})
-        });
+        const data = await apiRequest(
+            `/api/jobs/${jobId}/reactivate/`,
+            {
+                method: "POST",
+                body: JSON.stringify({})
+            }
+        );
+
+        alert(data.message || "Job reactivated successfully.");
 
         await loadRecruiterJobs();
         await loadJobs();
@@ -828,37 +976,36 @@ async function reactivateJob(jobId) {
     }
 }
 
-// ============================================
-// POST A JOB
-// ============================================
+/* ---------- POST A NEW JOB ---------- */
 
 async function postJob(event) {
     event.preventDefault();
 
     const job = {
-        title: getFirstElement("jobTitle", "newJobTitle")?.value.trim(),
-        company: getFirstElement("companyName", "newCompany")?.value.trim(),
-        location: getFirstElement("jobLocation", "newLocation")?.value.trim(),
-        salary: getFirstElement("jobSalary", "newSalary")?.value.trim(),
-        job_type: getFirstElement("jobTypePost", "newType")?.value,
-        description: getFirstElement("jobDescription", "newDescription")?.value.trim()
+        title: getElement("newJobTitle")?.value.trim(),
+        company: getElement("newCompany")?.value.trim(),
+        location: getElement("newLocation")?.value.trim(),
+        salary: getElement("newSalary")?.value.trim(),
+        job_type: getElement("newType")?.value,
+        description: getElement("newDescription")?.value.trim()
     };
 
-    if (!job.title || !job.company || !job.location ||
-        !job.job_type || !job.description) {
+    if (Object.values(job).some(value => !value)) {
         showMessage(
             "postMessage",
-            "Please fill in all required job fields."
+            "Please fill in all job fields."
         );
-
         return;
     }
 
     try {
-        const data = await apiRequest(API.createJob, {
-            method: "POST",
-            body: JSON.stringify(job)
-        });
+        const data = await apiRequest(
+            API.createJob,
+            {
+                method: "POST",
+                body: JSON.stringify(job)
+            }
+        );
 
         showMessage(
             "postMessage",
@@ -872,43 +1019,50 @@ async function postJob(event) {
         await loadJobs();
 
     } catch (error) {
-        showMessage("postMessage", error.message);
+        showMessage(
+            "postMessage",
+            error.message
+        );
     }
 }
 
-// ============================================
-// LOGOUT
-// ============================================
+/* ---------- LOGOUT ---------- */
 
 async function logoutUser() {
     try {
-        await apiRequest(API.logout, {
-            method: "POST",
-            body: JSON.stringify({})
-        });
+        await apiRequest(
+            API.logout,
+            {
+                method: "POST",
+                body: JSON.stringify({})
+            }
+        );
 
         currentUser = null;
         applications = [];
         selectedJobId = null;
 
         updateNavigation();
+
         navigateTo("home");
+
+        alert("You have logged out successfully.");
 
     } catch (error) {
         alert(error.message);
     }
 }
 
-// ============================================
-// HERO SEARCH
-// ============================================
+/* ---------- HERO SEARCH ---------- */
 
-function handleHeroSearch() {
+function handleHeroSearch(event) {
+    event.preventDefault();
+
     const keyword =
-        getFirstElement("heroJobSearch", "heroKeyword")?.value || "";
+        getElement("heroKeyword")?.value || "";
 
     const location =
-        getFirstElement("heroLocationSearch", "heroLocation")?.value || "";
+        getElement("heroLocation")?.value || "";
 
     navigateTo("jobs");
 
@@ -923,57 +1077,7 @@ function handleHeroSearch() {
     filterJobs();
 }
 
-// ============================================
-// DARK MODE / LIGHT MODE SWITCHER
-// ============================================
-
-function setupTheme() {
-    const themeToggle = getElement("themeToggle");
-
-    if (!themeToggle) {
-        console.error("Theme toggle button not found!");
-        return;
-    }
-
-    const savedTheme = localStorage.getItem("careerConnectTheme");
-
-    if (savedTheme === "dark") {
-        document.body.classList.add("dark-mode");
-    } else {
-        document.body.classList.remove("dark-mode");
-    }
-
-    function updateButton() {
-        const isDark = document.body.classList.contains("dark-mode");
-
-        themeToggle.textContent = isDark
-            ? "☀️ Switch to Light Mode"
-            : "🌙 Switch to Dark Mode";
-
-        themeToggle.setAttribute(
-            "aria-label",
-            isDark ? "Switch to light mode" : "Switch to dark mode"
-        );
-    }
-
-    updateButton();
-
-    themeToggle.addEventListener("click", () => {
-        document.body.classList.toggle("dark-mode");
-
-        const newTheme = document.body.classList.contains("dark-mode")
-            ? "dark"
-            : "light";
-
-        localStorage.setItem("careerConnectTheme", newTheme);
-
-        updateButton();
-    });
-}
-
-// ============================================
-// MOBILE NAVIGATION
-// ============================================
+/* ---------- MOBILE NAVIGATION ---------- */
 
 function setupMobileNavigation() {
     const toggle = getElement("menuToggle");
@@ -981,97 +1085,100 @@ function setupMobileNavigation() {
 
     if (!toggle || !navLinks) return;
 
-    toggle.addEventListener("click", () => {
-        const isOpen = navLinks.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", "false");
 
-        toggle.setAttribute("aria-expanded", String(isOpen));
+    toggle.addEventListener("click", () => {
+        const isOpen =
+            navLinks.classList.toggle("active");
+
+        toggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
     });
 
     navLinks.querySelectorAll("a").forEach(link => {
         link.addEventListener("click", () => {
-            navLinks.classList.remove("open");
-            toggle.setAttribute("aria-expanded", "false");
+            navLinks.classList.remove("active");
+
+            toggle.setAttribute(
+                "aria-expanded",
+                "false"
+            );
         });
     });
 }
 
-// ============================================
-// EVENT LISTENERS
-// ============================================
+/* ---------- EVENT LISTENERS ---------- */
 
 function setupEventListeners() {
-    getElement("loginForm")?.addEventListener("submit", loginUser);
+    getElement("loginForm")
+        ?.addEventListener("submit", loginUser);
 
-    getElement("registerForm")?.addEventListener("submit", registerUser);
+    getElement("registerForm")
+        ?.addEventListener("submit", registerUser);
 
-    getElement("postJobForm")?.addEventListener("submit", postJob);
+    getElement("postJobForm")
+        ?.addEventListener("submit", postJob);
 
-    getElement("heroSearchButton")?.addEventListener(
-        "click",
-        handleHeroSearch
+    getElement("heroSearch")
+        ?.addEventListener("submit", handleHeroSearch);
+
+    getElement("jobSearch")
+        ?.addEventListener("input", filterJobs);
+
+    getElement("locationSearch")
+        ?.addEventListener("input", filterJobs);
+
+    getElement("jobType")
+        ?.addEventListener("change", filterJobs);
+
+    getElement("sortJobs")
+        ?.addEventListener("change", filterJobs);
+
+    getElement("filterButton")
+        ?.addEventListener("click", filterJobs);
+
+    getElement("clearFilters")
+        ?.addEventListener("click", clearFilters);
+
+    getElement("logoutButton")
+        ?.addEventListener("click", logoutUser);
+
+    getElement("backToJobs")
+        ?.addEventListener("click", () => {
+            navigateTo("jobs");
+        });
+
+    window.addEventListener(
+        "hashchange",
+        handleNavigation
     );
-
-    getElement("heroSearch")?.addEventListener("submit", event => {
-        event.preventDefault();
-        handleHeroSearch();
-    });
-
-    getElement("jobSearch")?.addEventListener("input", filterJobs);
-
-    getElement("locationSearch")?.addEventListener("input", filterJobs);
-
-    getElement("jobType")?.addEventListener("change", filterJobs);
-
-    getElement("sortJobs")?.addEventListener("change", filterJobs);
-
-    getElement("filterButton")?.addEventListener("click", filterJobs);
-
-    getElement("clearFilters")?.addEventListener("click", clearFilters);
-
-    getElement("logoutButton")?.addEventListener("click", logoutUser);
-
-    getElement("backToJobs")?.addEventListener(
-        "click",
-        () => navigateTo("jobs")
-    );
-
-    window.addEventListener("hashchange", handleNavigation);
 }
 
-// ============================================
-// INITIALIZE APPLICATION
-// ============================================
+/* ---------- INITIALIZE APPLICATION ---------- */
 
 async function initializeApp() {
-    console.log("Initializing Career Connect...");
-
+    setupTheme();
     setupEventListeners();
     setupMobileNavigation();
-    setupTheme();
 
     try {
         await getCSRFToken();
-
-        console.log("Django CSRF connection successful.");
-
-        await checkUserSession();
-        await loadJobs();
-
     } catch (error) {
-        console.error("Django connection error:", error);
+        console.error("CSRF initialization failed:", error);
     }
+
+    await checkUserSession();
+
+    await loadJobs();
 
     handleNavigation();
 
-    console.log("Career Connect initialization complete.");
+    console.log("Career Connect initialized successfully.");
 }
 
-document.addEventListener("DOMContentLoaded", initializeApp);
-
-// ============================================
-// HOME NAVIGATION
-// ============================================
-
-function goHome() {
-    navigateTo("home");
-}
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeApp
+);
